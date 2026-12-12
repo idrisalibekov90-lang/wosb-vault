@@ -1,0 +1,17 @@
+{
+  "appId": "ci.us.wosb.vault",
+  "appName": "WOSB Хранилище",
+  "webDir": "www",
+  "plugins": {
+    "CapacitorShare": {
+      "enabled": true
+    }
+  },
+  "android": {
+    "cleartextTrafficPermitted": true
+  },
+  "ios": {
+    "deploymentTarget": "12.0",
+    "cleartextTrafficPermitted": true
+  }
+}

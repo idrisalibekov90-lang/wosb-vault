@@ -1,0 +1,21 @@
+{
+  "name": "wosbvault",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "echo 'Build step placeholder'",
+    "copy-www": "xcopy /E /Y ..\\..\\wosb_vault\\* www\\",
+    "cap": "npx cap"
+  },
+  "private": true,
+  "dependencies": {
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "@capacitor/filesystem": "^7.0.0",
+    "@capacitor/share": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0"
+  }
+}

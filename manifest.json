@@ -1,0 +1,26 @@
+{
+  "name": "WOSB Vault",
+  "short_name": "WOSB Vault",
+  "description": "Умное файловое хранилище с оффлайн ONNX-поиском и BYOK чатом",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f1115",
+  "theme_color": "#e05a36",
+  "orientation": "portrait",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/static/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "categories": ["productivity", "utilities"],
+  "lang": "ru"
+}

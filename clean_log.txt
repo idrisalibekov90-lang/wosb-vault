@@ -1,0 +1,43 @@
+Cleaning and rebuilding...
+
+> Configure project :app
+WARNING: Using flatDir should be avoided because it doesn't support any meta-data formats.
+
+FAILURE: Build failed with an exception.
+
+* Where:
+Script 'D:\rkf\wosb_vault\android\app\capacitor.build.gradle' line: 10
+
+* What went wrong:
+A problem occurred evaluating script.
+> Could not find method targetSdk() for arguments [33] on extension 'android' of type com.android.build.gradle.internal.dsl.BaseAppModuleExtension.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1s
+
+> Configure project :app
+WARNING: Using flatDir should be avoided because it doesn't support any meta-data formats.
+
+FAILURE: Build failed with an exception.
+
+* Where:
+Script 'D:\rkf\wosb_vault\android\app\capacitor.build.gradle' line: 10
+
+* What went wrong:
+A problem occurred evaluating script.
+> Could not find method targetSdk() for arguments [33] on extension 'android' of type com.android.build.gradle.internal.dsl.BaseAppModuleExtension.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 816ms
+
+Build completed. Check clean_log.txt.

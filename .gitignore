@@ -1,0 +1,9 @@
+﻿node_modules/
+models/
+build/
+dist/
+*.exe
+*.pkg
+*.onnx
+apk_log.txt
+cap_log.txt
