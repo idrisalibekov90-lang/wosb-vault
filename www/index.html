@@ -2,15 +2,15 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WOSB Vault</title>
 <link rel="manifest" href="/manifest.json">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="theme-color" content="#0f1115">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="WOSB Vault">
-<link rel="apple-touch-icon" href="icon-192.png">
 <style>
   * { box-sizing: border-box; }
   :root {
@@ -18,112 +18,211 @@
     --border: #272c34; --text: #e9ecef; --muted: #98a1ab; --accent: #e05a36;
     --accent-hover: #f0704c; --ok: #8fd3a8; --err: #e79a9a; --warn: #f0c674;
   }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     overflow-x: hidden; }
   .hidden { display: none !important; }
   .btn {
-    width: 100%; padding: 12px 16px; border-radius: 10px; border: none;
-    background: var(--accent); color: #fff; font-size: 14px; font-weight: 700;
-    cursor: pointer; transition: opacity .15s, transform .05s;
+    padding: 11px 16px; border-radius: 10px; border: none; background: var(--accent);
+    color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+    transition: opacity .15s, transform .05s; display: inline-block;
   }
   .btn:active { transform: scale(.985); }
   .btn.secondary { background: var(--panel2); }
   .btn.ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+  .btn.small { padding: 7px 12px; font-size: 12px; }
   .btn:disabled { opacity: .55; cursor: default; }
   .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
     padding: 20px; margin: 12px 0; }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .col { flex: 1; }
+  .col { flex: 1; min-width: 140px; }
   label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
     color: var(--muted); display: block; margin: 6px 0 4px; }
   input, select, textarea {
     width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
     background: var(--field); color: var(--text); font-size: 14px; outline: none;
   }
-  input:focus { border-color: var(--accent); }
+  input:focus, select:focus { border-color: var(--accent); }
   .h1 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; margin: 0 0 4px; }
   .sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
-  .pill { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px;
-    background: var(--field); border: 1px solid var(--border); color: var(--muted); margin: 2px 4px 2px 0; }
+  .pill { display: inline-block; padding: 7px 10px; border-radius: 7px; font-size: 12px;
+    background: var(--field); border: 1px solid var(--border); color: var(--muted);
+    margin: 2px 4px 2px 0; cursor: pointer; user-select: none; }
+  .sidebar nav .pill { display: block; margin: 4px 0; }
   .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .tag { display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: 11px;
-    background: #1c212a; border: 1px solid var(--border); color: var(--muted); margin: 2px 4px 2px 0; }
-  .tag.ok { color: var(--ok); border-color: var(--ok); }
-  .tag.err { color: var(--err); border-color: var(--err); }
-  .file-list { max-height: 56vh; overflow-y: auto; border: 1px solid var(--border);
-    border-radius: 10px; background: var(--field); }
+  .file-list { border: 1px solid var(--border); border-radius: 10px; background: var(--field);
+    overflow: hidden; }
   .file-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px;
     border-bottom: 1px solid var(--border); cursor: pointer; }
   .file-item:last-child { border-bottom: none; }
   .file-item:hover { background: var(--panel2); }
-  .file-item.is-dir { color: var(--accent); }
-  .file-icon { width: 24px; text-align: center; font-size: 16px; }
+  .file-item.is-dir .file-name { color: var(--accent); }
+  .file-icon { width: 24px; text-align: center; font-size: 16px; flex: none; }
+  .file-info { flex: 1; min-width: 0; }
+  .file-name { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; }
   .file-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .icon-btn { background: transparent; border: 1px solid var(--border); color: var(--muted);
+    border-radius: 8px; width: 34px; height: 34px; cursor: pointer; font-size: 14px; flex: none; }
+  .icon-btn:hover { color: var(--text); border-color: var(--muted); }
   .status { font-size: 12px; color: var(--muted); margin: 6px 0; min-height: 18px; }
   .status.ok { color: var(--ok); } .status.err { color: var(--err); }
   .status.warn { color: var(--warn); }
-  .qr-code { text-align: center; padding: 16px; background: var(--panel); border-radius: 12px;
+  .qr-code { text-align: center; padding: 16px; background: var(--field); border-radius: 12px;
     border: 1px solid var(--border); }
-  .qr-img { width: 150px; height: 150px; background: #fff; border-radius: 8px; margin: 8px auto; display: block; }
+  .qr-img { width: 180px; height: 180px; background: #fff; border-radius: 8px; margin: 8px auto; display: block; }
   .chat { height: 52vh; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px;
-    background: var(--field); padding: 12px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
-  .msg { max-width: 85%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.45; }
+    background: var(--field); padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    margin-bottom: 8px; }
+  .msg { max-width: 85%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.45;
+    white-space: pre-wrap; word-break: break-word; }
   .msg.user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 2px; }
-  .msg.assistant { align-self: flex-start; background: var(--panel2); color: var(--text); border: 1px solid var(--border); }
-  .msg.system { align-self: center; font-size: 11px; color: var(--muted); padding: 4px 8px; background: transparent; }
+  .msg.assistant { align-self: flex-start; background: var(--panel2); color: var(--text);
+    border: 1px solid var(--border); }
+  .msg.system { align-self: center; font-size: 11px; color: var(--muted); padding: 4px 8px;
+    background: transparent; }
+  .msg.err { color: var(--err); }
   .chat-input { display: flex; gap: 8px; }
   .chat-input input { flex: 1; }
-  .code-block { background: #0d1117; border: 1px solid var(--border); border-radius: 8px;
-    padding: 12px; margin: 8px 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px; overflow-x: auto; color: #d4d4d4; }
-  .sidebar { width: 260px; border-right: 1px solid var(--border); height: 100vh;
+  .sidebar { width: 260px; border-right: 1px solid var(--border); min-height: 100vh;
     overflow-y: auto; position: fixed; top: 0; left: 0; background: var(--panel); z-index: 10; }
   .main { margin-left: 260px; padding: 16px; min-height: 100vh; }
-  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-  .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent);
-    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px; gap: 10px; flex-wrap: wrap; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--accent);
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; }
   .install-bar { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px;
     padding: 10px 14px; margin-bottom: 14px; display: flex; justify-content: space-between;
-    align-items: center; gap: 10px; }
-  /* Mobile */
-  @media (max-width: 768px) {
-    .sidebar { position: static; width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
-    .main { margin-left: 0; padding: 12px; }
-    .chat { height: 40vh; }
-    .row { flex-direction: column; align-items: stretch; }
-  }
+    align-items: center; gap: 10px; flex-wrap: wrap; }
+  .breadcrumb { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .breadcrumb a { color: var(--accent); cursor: pointer; text-decoration: none; }
   .spinner { width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--accent);
-    border-radius: 50%; animation: spin .8s linear infinite; display: inline-block; margin-right: 8px; }
+    border-radius: 50%; animation: spin .8s linear infinite; display: inline-block;
+    vertical-align: -2px; margin-right: 8px; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
-  .switch input { opacity: 0; width: 0; height: 0; }
-  .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
-    background: var(--border); transition: .2s; border-radius: 24px; }
-  .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px;
-    bottom: 3px; background: #fff; transition: .2s; border-radius: 50%; }
-  input:checked + .slider { background: var(--accent); }
-  input:checked + .slider:before { transform: translateX(20px); }
+  /* Модальное окно предпросмотра */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 100;
+    display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    width: min(920px, 100%); max-height: 86vh; display: flex; flex-direction: column;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .modal-title { font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; }
+  .modal-body { padding: 0; overflow: auto; flex: 1; }
+  .modal-body pre { margin: 0; padding: 16px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; color: #d4d4d4; }
+  .modal-note { padding: 8px 16px; font-size: 11px; color: var(--warn);
+    border-top: 1px solid var(--border); }
+  /* ==================== Мобильный слой ==================== */
+  .mobile-header, .tabbar { display: none; }
+  .mobile-header {
+    align-items: center; justify-content: space-between; gap: 10px;
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
+    background: rgba(20, 23, 28, .96); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 40;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .mh-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .mh-logo { width: 34px; height: 34px; border-radius: 9px; background: var(--accent);
+    display: flex; align-items: center; justify-content: center; font-weight: 800;
+    color: #fff; flex: none; }
+  .mh-title { font-size: 15px; font-weight: 800; line-height: 1.1; }
+  .mh-sub { font-size: 11px; color: var(--muted); margin-top: 2px;
+    max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    height: calc(60px + env(safe-area-inset-bottom, 0px));
+    padding: 0 4px env(safe-area-inset-bottom, 0px);
+    background: rgba(20, 23, 28, .97); border-top: 1px solid var(--border);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    justify-content: space-around; align-items: stretch;
+  }
+  .tab {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 3px; min-height: 52px; padding: 6px 2px;
+    background: transparent; border: none; color: var(--muted);
+    font-size: 10.5px; font-weight: 600; cursor: pointer;
+    font-family: inherit; -webkit-tap-highlight-color: transparent;
+    transition: color .15s;
+  }
+  .tab .tab-icon { font-size: 21px; line-height: 1; }
+  .tab.active { color: var(--accent); }
+  .tab.active .tab-icon { transform: translateY(-1px); }
+  .offline-badge { display: inline-block; padding: 2px 7px; border-radius: 20px;
+    font-size: 10px; background: var(--field); border: 1px solid var(--border);
+    color: var(--muted); margin-left: 6px; vertical-align: middle; }
+  .offline-badge.ok { color: var(--ok); border-color: rgba(143,211,168,.35); }
+  .offline-badge.warn { color: var(--warn); border-color: rgba(240,198,116,.35); }
+  .cache-item { display: flex; align-items: center; gap: 10px; padding: 11px 12px;
+    border-bottom: 1px solid var(--border); cursor: pointer; }
+  .cache-item:last-child { border-bottom: none; }
+  .cache-item:active { background: var(--panel2); }
+
+  /* Маленькие экраны и нативные клиенты */
+  @media (max-width: 820px) {
+    .sidebar { display: none !important; }
+    .mobile-header, .tabbar { display: flex; }
+    .main { margin-left: 0;
+      padding: 12px 12px calc(76px + env(safe-area-inset-bottom, 0px)); }
+    .topbar { margin-bottom: 10px; }
+    .h1 { font-size: 19px; }
+    .card { padding: 15px; margin: 10px 0; border-radius: 12px; }
+    .chat { height: calc(100vh - 330px - env(safe-area-inset-bottom, 0px)); min-height: 180px; }
+    .row.stack-mobile { flex-direction: column; align-items: stretch; }
+    .modal { max-height: calc(100vh - env(safe-area-inset-top, 0px) - 12px); border-radius: 14px; }
+    .overlay { padding: calc(env(safe-area-inset-top, 0px) + 8px) 8px
+      calc(env(safe-area-inset-bottom, 0px) + 8px); }
+    .btn { min-height: 44px; }
+    .btn.small { min-height: 38px; }
+    .icon-btn { width: 40px; height: 40px; }
+    .file-item { padding: 12px; }
+    .file-name { font-size: 14.5px; }
+    .file-meta { font-size: 11.5px; }
+    input, select, textarea { font-size: 16px; min-height: 44px; }
+    .qr-img { width: 220px; height: 220px; }
+    .chat-input input { margin-bottom: env(safe-area-inset-bottom, 0px); }
+    .chat-input .btn { flex: none; }
+  }
+  @media (min-width: 821px) {
+    .only-mobile { display: none !important; }
+  }
+  body.native-ui .mobile-header { padding-top: calc(env(safe-area-inset-top, 0px) + 8px); }
+  body.native-ui .tabbar { box-shadow: 0 -8px 24px rgba(0,0,0,.35); }
 </style>
 </head>
 
 <body>
+<header class="mobile-header">
+  <div class="mh-left">
+    <div class="mh-logo">W</div>
+    <div style="min-width:0;">
+      <div class="mh-title">WOSB Vault</div>
+      <div class="mh-sub" id="mobileSub">подключение…</div>
+    </div>
+  </div>
+  <button class="icon-btn" onclick="showQR()" title="QR для телефона">▣</button>
+</header>
+
 <div class="sidebar">
   <div style="padding: 16px; border-bottom: 1px solid var(--border);">
-    <div class="avatar" style="width:40px;height:40px;font-size:16px;">W</div>
-    <div class="h1" style="margin: 8px 0 2px;">WOSB Vault</div>
+    <div class="avatar">W</div>
+    <div class="h1" style="margin: 8px 0 2px; font-size: 18px;">WOSB Vault</div>
     <div style="font-size: 11px; color: var(--muted);">v1.0.0 · оффлайн + BYOK</div>
   </div>
   <nav style="padding: 8px;">
-    <div class="pill active" onclick="showPage('files')">📁 Файлы</div>
-    <div class="pill" onclick="showPage('search')">🔍 Поиск</div>
-    <div class="pill" onclick="showPage('chat')">💬 Чат с документами</div>
-    <div class="pill" onclick="showPage('providers')">🔑 API-ключи (BYOK)</div>
-    <div class="pill" onclick="showPage('settings')">⚙️ Настройки</div>
+    <div class="pill active" data-page="files">📁 Файлы</div>
+    <div class="pill" data-page="search">🔍 Поиск</div>
+    <div class="pill" data-page="chat">💬 Чат с документами</div>
+    <div class="pill" data-page="providers">🔑 API-ключи (BYOK)</div>
+    <div class="pill" data-page="identity">🪪 WOSB ID</div>
+    <div class="pill" data-page="settings">⚙️ Настройки</div>
   </nav>
   <div style="padding: 16px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--border);">
     <div id="authStatus">Вход: <span style="color:var(--muted)">проверка…</span></div>
     <div id="onnxStatus" style="margin-top:4px;">ONNX: <span style="color:var(--muted)">—</span></div>
+    <div id="serverStatus" style="margin-top:4px;">Сервер: <span style="color:var(--muted)">—</span></div>
   </div>
 </div>
 
@@ -131,64 +230,96 @@
   <!-- Установка PWA -->
   <div id="installBar" class="install-bar hidden">
     <span style="font-size:12px;color:var(--muted);">Установить WOSB Vault на этот телефон?</span>
-    <button class="btn" style;width:auto;padding:8px 14px;font-size:12px;" onclick="installPWA()">Установить</button>
-    <button class="btn ghost" style;width:auto;padding:8px 14px;font-size:12px;" onclick="document.getElementById('installBar').classList.add('hidden')">Позже</button>
+    <span class="row">
+      <button class="btn small" onclick="installPWA()">Установить</button>
+      <button class="btn ghost small" onclick="document.getElementById('installBar').classList.add('hidden')">Позже</button>
+    </span>
   </div>
 
   <!-- QR-код для телефона -->
   <div id="qrPanel" class="card hidden">
-    <div class="h1" style="font-size:16px;margin-bottom:8px;">QR-код подключения</div>
-    <div class="qr-code">
+    <div class="row" style="justify-content:space-between;">
+      <div class="h1" style="font-size:16px;">QR-код подключения</div>
+      <button class="btn ghost small" onclick="hideQR()">✕ Закрыть</button>
+    </div>
+    <div class="qr-code" style="margin-top:8px;">
       <div id="qrContainer"></div>
-      <div class="status" style="margin-top:8px;">Отсканируйте камерой телефона — откроется WOSB Vault в браузере.</div>
+      <div id="qrUrl" class="status" style="margin-top:8px;"></div>
+      <div style="font-size:11px;color:var(--muted);">
+        Отсканируйте камерой телефона — WOSB Vault откроется в браузере.
+        Телефон и ПК должны быть в одной Wi-Fi сети.
+      </div>
     </div>
   </div>
 
   <!-- Страница: Файлы -->
-  <div id="page-files">
+  <div id="page-files" class="page">
     <div class="topbar">
       <div><div class="h1">Файловое хранилище</div></div>
       <div class="row">
-        <button class="btn" onclick="showQR()">QR для телефона</button>
+        <button class="btn secondary small" onclick="showQR()">QR для телефона</button>
         <input type="file" id="fileInput" multiple hidden onchange="uploadFiles()">
-        <button class="btn secondary" onclick="document.getElementById('fileInput').click()">Загрузить</button>
+        <button class="btn small" onclick="document.getElementById('fileInput').click()">Загрузить</button>
       </div>
     </div>
     <div id="filesStatus" class="status"></div>
+    <div id="filesBreadcrumb" class="breadcrumb"></div>
     <div class="file-list" id="fileList"></div>
+
+    <div id="offlineCacheCard" class="card only-mobile">
+      <div class="row" style="justify-content:space-between;align-items:flex-start;">
+        <div>
+          <div style="font-weight:700;">Кэш на телефоне <span id="cacheBadge" class="offline-badge">0</span></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">
+            Открытые документы доступны без сервера ПК.
+          </div>
+        </div>
+        <button class="btn ghost small" onclick="clearOfflineCache()">Очистить</button>
+      </div>
+      <div id="offlineCacheList" class="file-list" style="margin-top:10px;"></div>
+    </div>
   </div>
 
   <!-- Страница: Поиск -->
-  <div id="page-search" class="hidden">
+  <div id="page-search" class="page hidden">
     <div class="topbar"><div><div class="h1">Семантический поиск</div></div></div>
     <div class="card">
       <label>Запрос</label>
-      <input type="text" id="searchQuery" placeholder="например, отчёт за квартал, планы на год…">
-      <button class="btn" style="width:auto;margin-top:8px;" onclick="runSearch()">Найти</button>
+      <div class="row stack-mobile">
+        <input type="text" id="searchQuery" placeholder="например, отчёт за квартал, планы на год…"
+               onkeydown="if(event.key==='Enter') runSearch()">
+        <button class="btn" style="width:auto;" onclick="runSearch()">Найти</button>
+      </div>
     </div>
     <div id="searchStatus" class="status"></div>
     <div id="searchResults"></div>
   </div>
 
   <!-- Страница: Чат -->
-  <div id="page-chat" class="hidden">
+  <div id="page-chat" class="page hidden">
     <div class="topbar"><div><div class="h1">Чат с документами</div></div></div>
+    <div class="status" id="chatMode" style="margin:-4px 0 10px;">
+      Режим: сервер ПК. Если ПК недоступен — прямой запрос через WOSB AI / BYOK.
+    </div>
     <div class="card">
       <label>Документ (путь к файлу в хранилище)</label>
-      <input type="text" id="chatDocPath" placeholder="например, notes.md или отчёт.txt">
-      <div style="font-size:11px;color:var(--muted);margin-top:4px;">Если пусто — ответ будет на основе локального поиска.</div>
+      <input type="text" id="chatDocPath" list="fileDatalist" placeholder="например, notes.md или отчёт.txt">
+      <datalist id="fileDatalist"></datalist>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px;">
+        Если пусто — обычный чат с моделью. Если указан файл — вопрос по документу.
+      </div>
     </div>
     <div class="chat" id="chatBox">
       <div class="msg system">Задайте вопрос по документу или общий вопрос.</div>
     </div>
     <div class="chat-input">
-      <input type="text" id="chatInput" placeholder="Вопрос…" onkeypress="if(event.key==='sendMessage'){}">
+      <input type="text" id="chatInput" placeholder="Вопрос…">
       <button class="btn" style="width:auto;" onclick="sendMessage()">Отправить</button>
     </div>
   </div>
 
   <!-- Страница: BYOK провайдеры -->
-  <div id="page-providers" class="hidden">
+  <div id="page-providers" class="page hidden">
     <div class="topbar"><div><div class="h1">API-ключи (BYOK)</div></div></div>
     <div class="card">
       <label>Провайдер</label>
@@ -200,609 +331,1445 @@
       <label style="margin-top:12px;">Модель</label>
       <input type="text" id="provModel" placeholder="llama-3.3-70b-versatile">
       <label style="margin-top:12px;">API-ключ</label>
-      <input type="password" id="provKey" placeholder="sk-…">
+      <input type="password" id="provKey" placeholder="sk-…" autocomplete="off">
       <label style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;">
-        Активный <input type="checkbox" id="provActive">
+        Активный <input type="checkbox" id="provActive" style="width:auto;">
       </label>
       <button class="btn" style="width:auto;margin-top:12px;" onclick="saveProvider()">Сохранить провайдера</button>
+      <div id="provStatus" class="status"></div>
     </div>
     <div id="providersList"></div>
   </div>
 
   <!-- Страница: Настройки -->
-  <div id="page-settings" class="hidden">
+  <div id="page-settings" class="page hidden">
     <div class="topbar"><div><div class="h1">Настройки</div></div></div>
+
+    <div class="card">
+      <label>Адрес сервера WOSB Vault</label>
+      <input type="text" id="apiBaseInput" placeholder="http://127.0.0.1:8788">
+      <div class="row" style="margin-top:8px;">
+        <button class="btn small" onclick="saveApiBase()">Сохранить адрес</button>
+        <button class="btn ghost small" onclick="resetApiBase()">Сбросить</button>
+        <button class="btn ghost small" onclick="checkConnection()">Проверить связь</button>
+      </div>
+      <div id="apiBaseStatus" class="status"></div>
+      <div style="font-size:11px;color:var(--muted);">
+        На ПК по умолчанию: http://127.0.0.1:8788. На телефоне укажите адрес ПК из QR-кода,
+        например http://192.168.1.10:8788.
+      </div>
+    </div>
+
     <div class="card">
       <label>Токен WOSB ID</label>
-      <input type="password" id="vaultToken" placeholder="Введите токен…">
+      <input type="password" id="vaultToken" placeholder="wosb-api//…" autocomplete="off">
       <div class="row" style="margin-top:8px;">
-        <button class="btn" style="width:auto;" onclick="saveToken()">Сохранить токен</button>
-        <button class="btn ghost" style="width:auto;" onclick="clearToken()">Выйти</button>
+        <button class="btn small" onclick="saveToken()">Сохранить токен</button>
+        <button class="btn ghost small" onclick="clearToken()">Выйти</button>
       </div>
       <div id="tokenStatus" class="status" style="margin-top:8px;"></div>
+      <div style="font-size:11px;color:var(--muted);">
+        Токен хранится в ~/.config/wosb-code/config.json и нужен только для синхронизации.
+        Файлы доступны и без токена (локальный режим).
+      </div>
     </div>
+
     <div class="card">
       <label>Оффлайн ONNX-движок (rubert-tiny2)</label>
       <div class="row" style="margin-top:8px;">
-        <div class="switch"><input type="checkbox" id="onnxToggle" onchange="toggleOnnx()"><span class="slider"></span></div>
-        <div><div style="font-weight:600;">Семантический поиск</div><div style="font-size:11px;color:var(--muted);">Поиск по смыслу без интернета</div></div>
+        <div><div style="font-weight:600;">Семантический поиск</div>
+          <div style="font-size:11px;color:var(--muted);">Поиск по смыслу без интернета</div></div>
       </div>
       <div id="onnxStatus2" class="status" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <label>О сервере</label>
+      <div id="serverInfo" class="status" style="font-family: ui-monospace, Menlo, monospace;"></div>
+    </div>
+  </div>
+
+  <!-- Страница: WOSB ID / подключение к ПК -->
+  <div id="page-identity" class="page hidden">
+    <div class="topbar">
+      <div>
+        <div class="h1">WOSB ID</div>
+        <div class="sub" style="margin:0;">Аккаунт, сервер ПК и прямой режим</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:flex-start;">
+        <div>
+          <div style="font-weight:700;">Аккаунт WOSB ID</div>
+          <div id="idAccount" class="status" style="margin:2px 0 0;">Вход не выполнен</div>
+        </div>
+        <span id="idBadge" class="offline-badge">офлайн</span>
+      </div>
+      <label style="margin-top:14px;">Токен WOSB ID</label>
+      <input type="password" id="idToken" placeholder="wosb-api//…" autocomplete="off">
+      <div class="row" style="margin-top:10px;">
+        <button class="btn" onclick="wosbIdLoginUI()">Войти по токену</button>
+        <button class="btn ghost small" onclick="wosbIdLogoutUI()">Выйти</button>
+      </div>
+      <div id="idStatus" class="status"></div>
+      <div style="font-size:11px;color:var(--muted);">
+        Токен проверяется через POST https://ai.wosb-chat.us.ci/api/auth/token
+        и сохраняется в @capacitor/preferences (на ПК — в ~/.config/wosb-code/config.json).
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;">Сервер хранилища ПК</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px;">
+        Телефон и ПК должны быть в одной Wi-Fi сети. Адрес показан в QR-коде на ПК.
+      </div>
+      <label style="margin-top:12px;">Адрес сервера</label>
+      <input type="url" id="idPcAddress" placeholder="http://192.168.1.10:8788" inputmode="url">
+      <div class="row" style="margin-top:10px;">
+        <button class="btn" onclick="connectPc()">Подключиться</button>
+        <button class="btn ghost small" onclick="showQR()">Показать QR</button>
+      </div>
+      <div id="idPcStatus" class="status"></div>
+      <div id="idServerInfo" class="status" style="font-family: ui-monospace, Menlo, monospace;"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;">Прямой режим</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+        Если сервер ПК недоступен, чат идёт напрямую через
+        ai.wosb-chat.us.ci/api/v1/chat/completions (токен WOSB ID) или через
+        активный BYOK-провайдер. Документы берутся из кэша телефона.
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn ghost small" onclick="showPage('providers')">Настроить API-ключи</button>
+        <button class="btn ghost small" onclick="showPage('settings')">Все настройки</button>
+      </div>
+      <div id="idDirectInfo" class="status"></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between;">
+        <div style="font-weight:700;">Кэш документов</div>
+        <button class="btn ghost small" onclick="clearOfflineCache()">Очистить</button>
+      </div>
+      <div id="idCacheInfo" class="status"></div>
+      <div id="idCacheList" class="file-list"></div>
     </div>
   </div>
 </div>
 
+<nav class="tabbar" id="tabBar" aria-label="Основная навигация">
+  <button class="tab active" data-page="files"><span class="tab-icon">📁</span><span>Файлы</span></button>
+  <button class="tab" data-page="search"><span class="tab-icon">🔍</span><span>Поиск</span></button>
+  <button class="tab" data-page="chat"><span class="tab-icon">💬</span><span>Чат</span></button>
+  <button class="tab" data-page="providers"><span class="tab-icon">🔑</span><span>Ключи</span></button>
+  <button class="tab" data-page="identity"><span class="tab-icon">🪪</span><span>WOSB ID</span></button>
+</nav>
+
+<!-- Модальное окно предпросмотра текста -->
+<div id="previewOverlay" class="overlay hidden" onclick="if (event.target === this) closePreview()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="modal-head">
+      <div class="modal-title" id="previewTitle">Файл</div>
+      <div class="row" style="flex-wrap:nowrap;">
+        <button class="btn small" onclick="downloadPreview()">⬇ Скачать</button>
+        <button class="btn ghost small" onclick="closePreview()" title="Закрыть">✕ Закрыть</button>
+      </div>
+    </div>
+    <div class="modal-body"><pre id="previewBody"></pre></div>
+    <div id="previewNote" class="modal-note hidden"></div>
+  </div>
+</div>
+
+<script src="mobile.js"></script>
 <script>
- // Капacitor инициализация
- document.addEventListener('DOMContentLoaded', function() {
-   if (window.Capacitor) {
-     console.log('Capacitor detected');
-     // Проверяем filesystem плагин
-     window.Capacitor.isAvailable().then(available => {
-       console.log('Filesystem available:', available);
-     });
-   }
- });
+"use strict";
 
-// Состояние
-let currentPage = 'files';
+// ==================== Конфигурация API ====================
+const DEFAULT_API_BASE = "http://127.0.0.1:8788";
+const API_STORAGE_KEY = "wosb_api_base";
+let apiBase = DEFAULT_API_BASE;
+let currentPage = "files";
+let currentDir = "";
 let filesList = [];
-let llmProviders = {};
-let activeProvider = null;
+let currentPreviewPath = null;
+let deferredInstallPrompt = null;
 
-// === Файловые операции через Capacitor Filesystem ===
+function isNativePlatform() {
+  return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function"
+    && window.Capacitor.isNativePlatform());
+}
 
-async function loadFiles() {
-  const el = document.getElementById('fileList');
-  const status = document.getElementById('filesStatus');
-  el.innerHTML = '<div class="file-item"><div class="file-icon">⏳</div><div>Загрузка…</div></div>';
-  
+function computeApiBase() {
+  const saved = localStorage.getItem(API_STORAGE_KEY);
+  if (saved) return saved.replace(/\/+$/, "");
+
+  // Capacitor (Android/iOS) — страница не с нашего сервера, нужен явный адрес ПК.
+  if (isNativePlatform() || location.protocol === "capacitor:" || location.protocol === "file:") {
+    return DEFAULT_API_BASE;
+  }
+  if (location.protocol === "http:" || location.protocol === "https:") {
+    const host = location.hostname;
+    // Открыто с настоящего LAN-адреса (телефон в браузере) — используем его.
+    if (host && host !== "localhost" && host !== "127.0.0.1") return location.origin;
+    // ПК / Electron: http://127.0.0.1:8788
+    if (host === "127.0.0.1" || host === "localhost") {
+      return location.protocol + "//" + host + (location.port ? ":" + location.port : "");
+    }
+  }
+  return DEFAULT_API_BASE;
+}
+
+function apiUrl(path) {
+  return apiBase.replace(/\/+$/, "") + path;
+}
+
+function encodePath(p) {
+  return String(p).split("/").map(encodeURIComponent).join("/");
+}
+
+async function apiJson(path, options) {
+  const r = await fetch(apiUrl(path), options);
+  let data = {};
+  const ct = r.headers.get("content-type") || "";
+  if (ct.includes("application/json")) {
+    try { data = await r.json(); } catch (e) { data = {}; }
+  }
+  if (!r.ok && !data.error) data.error = "HTTP " + r.status;
+  if (data.ok === undefined) data.ok = r.ok;
+  return data;
+}
+
+// ==================== Навигация ====================
+function showPage(page, el) {
+  document.querySelectorAll(".page").forEach((p) => p.classList.add("hidden"));
+  const node = document.getElementById("page-" + page);
+  if (node) node.classList.remove("hidden");
+  document.querySelectorAll(".sidebar .pill").forEach((p) => p.classList.remove("active"));
+  const target = el || document.querySelector('.sidebar .pill[data-page="' + page + '"]');
+  if (target) target.classList.add("active");
+  document.querySelectorAll(".tabbar .tab").forEach((t) => {
+    t.classList.toggle("active", t.dataset.page === page);
+  });
+  currentPage = page;
+
+  if (page === "files") loadFiles(currentDir);
+  if (page === "providers") loadProviders();
+  if (page === "settings") loadSettings();
+  if (page === "identity") loadIdentity();
+  if (page === "chat") { fillDatalist(); updateChatMode(); }
+}
+
+document.querySelectorAll(".sidebar .pill").forEach((pill) => {
+  pill.addEventListener("click", () => showPage(pill.dataset.page, pill));
+});
+
+document.querySelectorAll(".tabbar .tab").forEach((tab) => {
+  tab.addEventListener("click", () => showPage(tab.dataset.page));
+});
+
+// ==================== Утилиты ====================
+function formatSize(bytes) {
+  bytes = Number(bytes || 0);
+  if (!bytes) return "0 Б";
+  const units = ["Б", "КБ", "МБ", "ГБ"];
+  const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+  return (bytes / Math.pow(1024, i)).toFixed(i ? 1 : 0) + " " + units[i];
+}
+
+function formatDate(mtime) {
   try {
-    // Читаем директорию vault_storage через Capacitor Filesystem
-    const { Filesystem, Directory } = window.Capacitor.Plugins;
-    const rootPath = 'vault_storage'; // Document directory
-    
-    // Получаем список файлов
-    const contents = await Filesystem.readDirectory({ directory: Directory.Document, path: rootPath });
-    
-    if (!contents || contents.length === 0) {
-      el.innerHTML = '<div style="padding:16px;color:var(--muted);text-align:center;">Пусто. Загрузите файлы.</div>';
-      filesList = [];
-      status.textContent = '0 элементов';
-      status.className = 'status';
+    const ms = mtime > 1e12 ? mtime : mtime * 1000;
+    return new Date(ms).toLocaleString();
+  } catch (e) { return ""; }
+}
+
+const TEXT_EXTS = ["txt","md","markdown","rst","log","csv","tsv","json","jsonl","py","js","mjs","cjs",
+  "ts","tsx","jsx","html","htm","css","scss","xml","yml","yaml","toml","ini","cfg","conf","env",
+  "bat","cmd","ps1","sh","sql","c","h","cpp","hpp","cs","java","kt","go","rs","rb","php"];
+
+function extOf(name) {
+  const i = String(name).lastIndexOf(".");
+  return i < 0 ? "" : String(name).slice(i + 1).toLowerCase();
+}
+
+function looksLikeText(name) {
+  const e = extOf(name);
+  if (!e) return false;
+  if (TEXT_EXTS.includes(e)) return true;
+  // Неизвестные расширения не тянем как текст — предложим скачать.
+  return false;
+}
+
+function setStatus(id, text, kind) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = text || "";
+  el.className = "status" + (kind ? " " + kind : "");
+}
+
+// ==================== Файлы ====================
+async function loadFiles(dir) {
+  currentDir = dir || "";
+  const el = document.getElementById("fileList");
+  el.innerHTML = '<div class="file-item"><div class="file-icon">⏳</div><div class="file-info">Загрузка…</div></div>';
+  renderBreadcrumb();
+
+  try {
+    const d = await apiJson("/api/files?dir=" + encodeURIComponent(currentDir));
+    if (!d.ok) {
+      el.innerHTML = "";
+      setStatus("filesStatus", "Ошибка: " + (d.error || "не удалось получить список"), "err");
       return;
     }
-    
-    // Читаем метаданные каждого файла
-    const items = [];
-    for (const name of contents) {
-      try {
-        const file = await Filesystem.readFile({ 
-          directory: Directory.Document, 
-          path: name 
-        });
-        const stat = await Filesystem.getInfo({ 
-          directory: Directory.Document, 
-          path: name 
-        });
-        
-        items.push({
-          name: name,
-          path: name,
-          isDir: false,
-          size: stat.size || 0,
-          mtime: stat.modificationTime || Date.now(),
-          ext: name.slice(name.lastIndexOf('.')).toLowerCase() || ''
-        });
-      } catch (e) {
-        // Папки читаем отдельно
-      }
-    }
-    
-    // Также читаем подпапки
-    const folderContents = await Filesystem.readDirectory({ directory: Directory.Document, path: rootPath });
-    for (const name of folderContents) {
-      const isDir = (await Filesystem.getInfo({ 
-        directory: Directory.Document, 
-        path: name 
-      })).isDirectory || false;
-      if (isDir) {
-        items.push({
-          name: name,
-          path: name,
-          isDir: true,
-          size: 0,
-          mtime: Date.now(),
-          ext: '/'
-        });
-      }
-    }
-    
-    // Сортируем файлы
-    items.sort(sortFilesByFolder);
-    filesList = items;
+    filesList = Array.isArray(d.items) ? d.items : [];
+    currentDir = d.dir || "";
     renderFiles(filesList);
-    status.textContent = filesList.length + ' элементов';
-    status.className = 'status';
+    renderBreadcrumb();
+    setStatus("filesStatus", filesList.length + " элемент(ов) · " + apiBase, "ok");
+    setMobileSub("ПК: " + apiBase.replace(/^https?:\/\//, ""), "ok");
+    fillDatalist();
+    renderOfflineCache();
   } catch (e) {
-    console.error('Error loading files:', e);
-    status.textContent = 'Ошибка загрузки файлов';
-    status.className = 'status err';
+    el.innerHTML = "";
+    setStatus("filesStatus", "Сервер " + apiBase + " недоступен — показан кэш телефона.", "warn");
+    setMobileSub("офлайн · кэш телефона", "warn");
+    renderCachedFiles();
+    renderOfflineCache();
   }
 }
 
-function sortFilesByFolder(items) {
-  return items.sort((a, b) => {
-    const pathA = String(a.path || '');
-    const pathB = String(b.path || '');
-    const nameA = String(a.name || '');
-    const nameB = String(b.name || '');
-    const isDirA = a.isDir || false;
-    const isDirB = b.isDir || false;
-    
-    // Сначала папки, потом файлы
-    if (isDirA && !isDirB) return -1;
-    if (!isDirA && isDirB) return 1;
-    if (isDirA && isDirB) return nameA.localeCompare(nameB);
-    
-    // Потом по глубине пути (чем меньше папок, тем раньше)
-    const depthA = pathA.split('/').filter(p => p).length;
-    const depthB = pathB.split('/').filter(p => p).length;
-    if (depthA !== depthB) return depthA - depthB;
-    
-    // Потом алфавитно
-    return nameA.localeCompare(nameB);
+// ==================== Оффлайн-кэш (мобильный слой) ====================
+function mobileApi() {
+  return window.WOSB_MOBILE || null;
+}
+
+function setMobileSub(text, kind) {
+  const el = document.getElementById("mobileSub");
+  if (!el) return;
+  el.textContent = text;
+  el.style.color = kind === "ok" ? "var(--ok)" : kind === "warn" ? "var(--warn)" : "var(--muted)";
+}
+
+function renderCachedFiles() {
+  const el = document.getElementById("fileList");
+  el.innerHTML = "";
+  const items = mobileApi() ? mobileApi().listCached() : [];
+  if (!items.length) {
+    el.innerHTML = '<div style="padding:16px;color:var(--muted);text-align:center;">Сервер недоступен, кэш пуст. Подключитесь к Wi-Fi ПК во вкладке «WOSB ID».</div>';
+    return;
+  }
+  items.forEach((item) => {
+    const row = document.createElement("div");
+    row.className = "file-item";
+    row.innerHTML = '<div class="file-icon">📄</div><div class="file-info">' +
+      '<div class="file-name"></div><div class="file-meta"></div></div>';
+    row.querySelector(".file-name").textContent = item.name;
+    row.querySelector(".file-meta").textContent =
+      "кэш · " + formatSize(item.size) + " · " + formatDate(item.ts / 1000);
+    row.onclick = () => showPreview(item.name, item.content, item.path, !!item.truncated);
+    el.appendChild(row);
   });
+  const list = document.getElementById("fileDatalist");
+  if (list) {
+    list.innerHTML = "";
+    items.forEach((item) => {
+      const o = document.createElement("option");
+      o.value = item.path;
+      list.appendChild(o);
+    });
+  }
+}
+
+function renderOfflineCache() {
+  const items = mobileApi() ? mobileApi().listCached() : [];
+  const total = mobileApi() ? mobileApi().cacheSize() : 0;
+  const badge = document.getElementById("cacheBadge");
+  if (badge) badge.textContent = items.length + " · " + formatSize(total);
+
+  const list = document.getElementById("offlineCacheList");
+  if (list) {
+    list.innerHTML = "";
+    if (!items.length) {
+      list.innerHTML = '<div style="padding:14px;color:var(--muted);text-align:center;font-size:12px;">Пока пусто — откройте текстовый файл, и он сохранится на телефоне.</div>';
+    } else {
+      items.slice(0, 12).forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "cache-item";
+        const icon = document.createElement("div");
+        icon.className = "file-icon";
+        icon.textContent = "📄";
+        const info = document.createElement("div");
+        info.className = "file-info";
+        const name = document.createElement("div");
+        name.className = "file-name";
+        name.textContent = item.name;
+        const meta = document.createElement("div");
+        meta.className = "file-meta";
+        meta.textContent = formatSize(item.size) + " · " + formatDate(item.ts / 1000);
+        info.appendChild(name);
+        info.appendChild(meta);
+        const del = document.createElement("button");
+        del.className = "icon-btn";
+        del.title = "Убрать из кэша";
+        del.textContent = "✕";
+        del.onclick = (e) => {
+          e.stopPropagation();
+          mobileApi().removeCached(item.path);
+          renderOfflineCache();
+        };
+        row.appendChild(icon);
+        row.appendChild(info);
+        row.appendChild(del);
+        row.onclick = () => showPreview(item.name, item.content, item.path, !!item.truncated);
+        list.appendChild(row);
+      });
+    }
+  }
+
+  const idList = document.getElementById("idCacheList");
+  const idInfo = document.getElementById("idCacheInfo");
+  if (idInfo) idInfo.textContent = items.length + " документ(ов) · " + formatSize(total) + " в кэше устройства";
+  if (idList) {
+    idList.innerHTML = "";
+    if (!items.length) {
+      idList.innerHTML = '<div style="padding:14px;color:var(--muted);text-align:center;font-size:12px;">Кэш пуст.</div>';
+    } else {
+      items.slice(0, 20).forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "file-item";
+        const info = document.createElement("div");
+        info.className = "file-info";
+        const name = document.createElement("div");
+        name.className = "file-name";
+        name.textContent = item.name;
+        const meta = document.createElement("div");
+        meta.className = "file-meta";
+        meta.textContent = item.path + " · " + formatSize(item.size);
+        info.appendChild(name);
+        info.appendChild(meta);
+        row.appendChild(info);
+        row.onclick = () => showPreview(item.name, item.content, item.path, !!item.truncated);
+        idList.appendChild(row);
+      });
+    }
+  }
+}
+
+function clearOfflineCache() {
+  if (!mobileApi()) return;
+  if (!confirm("Очистить кэш документов на этом устройстве?")) return;
+  mobileApi().clearCache();
+  renderOfflineCache();
+  if (currentPage === "files") loadFiles(currentDir);
+}
+
+function renderBreadcrumb() {
+  const el = document.getElementById("filesBreadcrumb");
+  el.innerHTML = "";
+  const rootLink = document.createElement("a");
+  rootLink.textContent = "Хранилище";
+  rootLink.onclick = () => loadFiles("");
+  el.appendChild(rootLink);
+
+  if (currentDir) {
+    const parts = currentDir.split("/").filter(Boolean);
+    let acc = "";
+    parts.forEach((part) => {
+      acc = acc ? acc + "/" + part : part;
+      const sep = document.createTextNode(" / ");
+      el.appendChild(sep);
+      const a = document.createElement("a");
+      a.textContent = part;
+      const target = acc;
+      a.onclick = () => loadFiles(target);
+      el.appendChild(a);
+    });
+  }
+  if (currentDir) {
+    const up = document.createElement("a");
+    up.textContent = "  ⬆ Вверх";
+    up.style.marginLeft = "8px";
+    const parent = currentDir.includes("/") ? currentDir.slice(0, currentDir.lastIndexOf("/")) : "";
+    up.onclick = () => loadFiles(parent);
+    el.appendChild(up);
+  }
 }
 
 function renderFiles(items) {
-  const el = document.getElementById('fileList');
-  if (!items.length) { el.innerHTML = '<div style="padding:16px;color:var(--muted);text-align:center;">Пусто. Загрузите файлы.</div>'; return; }
-  el.innerHTML = items.map(item => `
-    <div class="file-item ${item.isDir ? 'is-dir' : ''}" onclick="${item.isDir ? '' : 'openFile(\"' + item.path + '\")'}"
-         ontouchstart="this.classList.toggle('hover')">
-      <div class="file-icon">${item.isDir ? '📁' : '📄'}</div>
-      <div>
-        <div style="font-weight:600;">${item.name}</div>
-        <div class="file-meta">${item.isDir ? 'Папка' : (item.size ? item.size + ' Б' : 'Б')} · ${new Date(item.mtime).toLocaleString()}</div>
-      </div>
-    </div>
-  `).join('');
-}
+  const el = document.getElementById("fileList");
+  el.innerHTML = "";
 
-async function uploadFiles() {
-  const input = document.getElementById('fileInput');
-  const files = input.files;
-  if (!files.length) return;
-  const status = document.getElementById('filesStatus');
-  
-  // Используем Capacitor Filesystem для записи
-  const { Filesystem, Directory } = window.Capacitor.Plugins;
-  
-  for (let i = 0; i < files.length; i++) {
-    const file = files[i];
-    const base64 = await file.arrayBuffer();
-    const encoded = btoa(String.fromCharCode(...new Uint8Array(base64)));
-    
-    try {
-      await Filesystem.writeFile({ 
-        directory: Directory.Document, 
-        path: file.name, 
-        data: encoded,
-        persistent: true 
-      });
-    } catch (e) {
-      status.textContent = 'Ошибка сохранения ' + file.name + ': ' + e;
-      status.className = 'status err';
-      return;
-    }
+  if (!items.length) {
+    el.innerHTML = '<div style="padding:16px;color:var(--muted);text-align:center;">Пусто. Загрузите файлы.</div>';
+    return;
   }
-  
-  input.value = '';
-  loadFiles();
-  status.textContent = 'Загружено ' + files.length + ' файл(ов)';
-  status.className = 'status ok';
-}
 
-function openFile(path) {
-  // Показываем в чате
-  showPage('chat');
-  document.getElementById('chatDocPath').value = path;
-  document.getElementById('chatInput').value = 'Что в этом документе? Расскажите подробнее.';
-  sendMessage();
-}
+  items.forEach((item) => {
+    const row = document.createElement("div");
+    row.className = "file-item" + (item.is_dir ? " is-dir" : "");
 
-// === Поиск (локальный семантический поиск) ===
+    const icon = document.createElement("div");
+    icon.className = "file-icon";
+    icon.textContent = item.is_dir ? "📁" : "📄";
 
-function sortFilesByFolder(items) {
-  return items.sort((a, b) => {
-    const pathA = String(a.path || '');
-    const pathB = String(b.path || '');
-    const nameA = String(a.name || '');
-    const nameB = String(b.name || '');
-    const isDirA = a.isDir || false;
-    const isDirB = b.isDir || false;
-    
-    if (isDirA && !isDirB) return -1;
-    if (!isDirA && isDirB) return 1;
-    if (isDirA && isDirB) return nameA.localeCompare(nameB);
-    
-    const depthA = pathA.split('/').filter(p => p).length;
-    const depthB = pathB.split('/').filter(p => p).length;
-    if (depthA !== depthB) return depthA - depthB;
-    
-    return nameA.locileCompare(nameB);
+    const info = document.createElement("div");
+    info.className = "file-info";
+    const name = document.createElement("div");
+    name.className = "file-name";
+    name.textContent = item.name;
+    const meta = document.createElement("div");
+    meta.className = "file-meta";
+    meta.textContent = item.is_dir
+      ? "Папка"
+      : formatSize(item.size) + " · " + formatDate(item.mtime);
+    info.appendChild(name);
+    info.appendChild(meta);
+
+    row.appendChild(icon);
+    row.appendChild(info);
+
+    if (!item.is_dir) {
+      const dl = document.createElement("button");
+      dl.className = "icon-btn";
+      dl.title = "Скачать";
+      dl.textContent = "⬇";
+      dl.onclick = (e) => { e.stopPropagation(); downloadFile(item.path); };
+      row.appendChild(dl);
+    }
+
+    const del = document.createElement("button");
+    del.className = "icon-btn";
+    del.title = "Удалить";
+    del.textContent = "🗑";
+    del.onclick = (e) => { e.stopPropagation(); removeFile(item); };
+    row.appendChild(del);
+
+    row.onclick = () => {
+      if (item.is_dir) loadFiles(item.path);
+      else openFile(item.path);
+    };
+
+    el.appendChild(row);
   });
 }
 
-// === LLM Чат через прямые fetch-запросы (без FastAPI) ===
+function fillDatalist() {
+  const list = document.getElementById("fileDatalist");
+  if (!list) return;
+  list.innerHTML = "";
+  filesList.filter((i) => !i.is_dir).slice(0, 200).forEach((i) => {
+    const o = document.createElement("option");
+    o.value = i.path;
+    list.appendChild(o);
+  });
+}
 
-async function sendMessage() {
-  const input = document.getElementById('chatInput');
-  const docPath = document.getElementById('chatDocPath').value.trim();
-  const text = input.value.trim();
-  if (!text) return;
-  const box = document.getElementById('chatBox');
-  box.innerHTML += '<div class="msg user">' + escapeHtml(text) + '</div>';
-  input.value = '';
-  box.scrollTop = box.scrollHeight;
-  
-  // Показываем индикатор "думаю"
-  box.innerHTML += '<div class="msg assistant"><span class="spinner"></span>Думаю…</div>';
-  box.scrollTop = box.scrollHeight;
-  
-  try {
-    let messages = [];
-    if (docPath) {
-      // Читаем содержимое файла через Capacitor Filesystem
-      const { Filesystem, Directory } = window.Capacitor.Plugins;
-      const file = await Filesystem.readFile({ 
-        directory: Directory.Document, 
-        path: docPath 
-      });
-      const content = file.data || '';
-      
-      messages = [
-        { role: 'system', content: 'Отвечай на вопрос на основе предоставленного документа. Если ответа нет в документе — скажи об этом честно.' },
-        { role: 'user', content: 'Документ:\n' + content + '\n\nВопрос: ' + text }
-      ];
-    } else {
-      messages = [{ role: 'user', content: text }];
-    }
-    
-    // Отправляем прямой fetch к выбранному провайдеру
-    if (!activeProvider) {
-      box.innerHTML += '<div class="msg assistant" style="color:var(--err);">Сначала настройте провайдера LLM на странице "API-ключи".</div>';
-      // Убираем индикатор "думаю"
-      const lastMsg = box.querySelector('.msg:last-child');
-      if (lastMsg && lastMsg.classList.contains('assistant')) lastMsg.remove();
+async function uploadFiles() {
+  const input = document.getElementById("fileInput");
+  const files = input.files;
+  if (!files || !files.length) return;
+
+  const total = files.length;
+  let done = 0;
+  for (let i = 0; i < total; i++) {
+    const fd = new FormData();
+    fd.append("file", files[i]);
+    setStatus("filesStatus", "Загрузка " + (i + 1) + "/" + total + "…");
+    try {
+      const r = await fetch(apiUrl("/api/files/upload?dir=" + encodeURIComponent(currentDir)),
+        { method: "POST", body: fd });
+      if (!r.ok) {
+        const d = await r.json().catch(() => ({}));
+        throw new Error(d.error || ("HTTP " + r.status));
+      }
+      done++;
+    } catch (e) {
+      setStatus("filesStatus", "Ошибка загрузки " + files[i].name + ": " + e.message, "err");
+      input.value = "";
+      loadFiles(currentDir);
       return;
     }
-    
-    const { base_url, model, api_key } = activeProvider;
-    const url = base_url.rstrip('/') + '/chat/completions';
-    
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Bearer ' + api_key,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: model,
-        messages: messages,
-        temperature: 0.7,
-        stream: false
-      })
-    });
-    
-    const d = await response.json();
-    
-    // Убираем индикатор "думаю"
-    const lastMsg = box.querySelector('.msg:last-child');
-    if (lastMsg && lastMsg.classList.contains('assistant')) lastMsg.remove();
-    
-    if (d.choices && d.choices.length > 0) {
-      const responseText = d.choices[0].message.content || '';
-      box.innerHTML += '<div class="msg assistant">' + escapeHtml(responseText) + ' <span style="font-size:11px;color:var(--muted);">(' + (activeProvider.name || '') + ')</span></div>';
-    } else if (d.error) {
-      box.innerHTML += '<div class="msg assistant" style="color:var(--err);">Ошибка: ' + escapeHtml(d.error) + '</div>';
-    } else {
-      box.innerHTML += '<div class="msg assistant" style="color:var(--err);">Ошибка ответа от провайдера</div>';
-    }
-  } catch (e) {
-    // Убираем индикатор "думаю"
-    const lastMsg = box.querySelector('.msg:last-child');
-    if (lastMsg && lastMsg.classList.contains('assistant')) lastMsg.remove();
-    box.innerHTML += '<div class="msg assistant" style="color:var(--err);">Ошибка соединения: ' + escapeHtml(e) + '</div>';
   }
-  box.scrollTop = box.scrollHeight;
+  input.value = "";
+  setStatus("filesStatus", "Загружено " + done + " файл(ов)", "ok");
+  loadFiles(currentDir);
 }
 
-// === BYOK провайдеры - чтение/запись локального хранилища ===
-
-async function loadProviders() {
-  const list = document.getElementById('providersList');
-  const sel = document.getElementById('provPreset');
-  sel.innerHTML = '<option value="">— вручную —</option>';
-  
-  // Загружаем провайдеров из локального хранилища Capacitor
-  const { Storage } = window.Capacitor.Plugins;
+async function removeFile(item) {
+  if (!confirm("Удалить «" + item.name + "»?")) return;
   try {
-    const data = await Storage.get({ key: 'llm_providers' });
-    if (data && data.value) {
-      llmProviders = JSON.parse(data.value);
-    }
+    const r = await fetch(apiUrl("/api/files/" + encodePath(item.path)), { method: "DELETE" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    loadFiles(currentDir);
   } catch (e) {
-    // Хранилище еще не инициализировано
+    alert("Не удалось удалить: " + e.message);
   }
-  
-  // Обновляем UI
-  renderProvidersList();
 }
 
-function renderProvidersList() {
-  const list = document.getElementById('providersList');
-  let html = '';
-  
-  for (const [key, p] of Object.entries(llmProviders)) {
-    html += `
-      <div class="file-item">
-        <div>
-          <div style="font-weight:600;">${escapeHtml(p.name)}</div>
-          <div class="file-meta">${key} · ${escapeHtml(p.base_url)} · ${escapeHtml(p.model)} · Ключ: ${maskKey(p.api_key)}</div>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button class="btn ghost" style="width:auto;" onclick="setActiveProvider('${key}')">${p.active ? 'Активен' : 'Активировать'}</button>
-          <button class="btn ghost err" style="width:auto;" onclick="removeProvider('${key}')">Удалить</button>
-        </div>
-      </div>
-    `;
+// ==================== Предпросмотр / скачивание ====================
+function showPreview(name, content, path, truncated) {
+  currentPreviewPath = path || null;
+  document.getElementById("previewTitle").textContent = name || "Файл";
+  document.getElementById("previewBody").textContent = content || "";
+  const note = document.getElementById("previewNote");
+  if (truncated) {
+    note.textContent = "Показаны первые 4 МБ файла. Полную версию можно скачать.";
+    note.classList.remove("hidden");
+  } else {
+    note.textContent = "";
+    note.classList.add("hidden");
   }
-  
-  list.innerHTML = html;
-  // Обновляем селект пресетов
-  const sel = document.getElementById('provPreset');
-  sel.innerHTML = '<option value="">— вручную —</option>';
-  // Добавляем предустановленные пресеты
-  const presets = {'wosb-ai': {name: 'WOSB AI', base_url: 'https://ai.wosb-chat.us.ci/api/v1', default_model: 'groq_gpt_120'}, 'groq': {name: 'Groq', base_url: 'https://api.groq.com/openai/v1', default_model: 'llama-3.3-70b-versatile'}, 'openrouter': {name: 'OpenRouter', base_url: 'https://openrouter.ai/api/v1', default_model: 'qwen/qwen-2.5-coder-32b-instruct:free'}, 'deepseek': {name: 'DeepSeek', base_url: 'https://api.deepseek.com/v1', default_model: 'deepseek-chat'}, 'gemini': {name: 'Google Gemini', base_url: 'https://generativelanguage.googleapis.com/v1beta/openai', default_model: 'gemini-2.5-flash'}, 'ollama': {name: 'Ollama (локально)', base_url: 'http://localhost:11434/v1', default_model: 'llama3.1'}};
-  for (const [k, p] of Object.entries(presets)) {
-    const o = document.createElement('option'); o.value = k; o.textContent = p.name;
-    sel.appendChild(o);
+  const overlay = document.getElementById("previewOverlay");
+  overlay.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+
+function closePreview() {
+  document.getElementById("previewOverlay").classList.add("hidden");
+  document.body.style.overflow = "";
+  currentPreviewPath = null;
+}
+
+function downloadPreview() {
+  if (currentPreviewPath) downloadFile(currentPreviewPath);
+}
+
+async function openFile(path) {
+  if (!looksLikeText(path)) {
+    // Бинарник — скачиваем через Blob, страница не уходит на сырые байты/JSON.
+    return downloadFile(path);
+  }
+  try {
+    const r = await fetch(apiUrl("/api/files/" + encodePath(path)));
+    if (!r.ok) {
+      let msg = "HTTP " + r.status;
+      try { const d = await r.json(); msg = d.error || msg; } catch (e) {}
+      throw new Error(msg);
+    }
+    const ct = r.headers.get("content-type") || "";
+    if (!ct.includes("application/json")) {
+      // Сервер отдал файл (например, бинарник с необычным расширением).
+      return saveBlob(await r.blob(), path.split("/").pop());
+    }
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || "не удалось прочитать файл");
+    if (d.is_dir) { loadFiles(d.path); return; }
+    if (d.is_text === false) { return downloadFile(path); }
+    const name = d.name || path.split("/").pop();
+    showPreview(name, d.content || "", path, !!d.truncated);
+    if (window.WOSB_MOBILE) {
+      window.WOSB_MOBILE.cacheFile(path, name, d.content || "", !!d.truncated);
+      renderOfflineCache();
+    }
+  } catch (e) {
+    // Офлайн: если текст уже в кэше телефона — открываем его.
+    const cached = window.WOSB_MOBILE ? window.WOSB_MOBILE.getCached(path) : null;
+    if (cached && cached.content) {
+      showPreview(cached.name, cached.content, path, !!cached.truncated);
+      setStatus("filesStatus", "Офлайн-режим: документ открыт из кэша телефона.", "warn");
+      return;
+    }
+    alert("Не удалось открыть файл: " + e.message);
   }
 }
+
+async function downloadFile(path) {
+  try {
+    const r = await fetch(apiUrl("/api/files/" + encodePath(path) + "?download=1"));
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    await saveBlob(await r.blob(), path.split("/").pop());
+  } catch (e) {
+    alert("Не удалось скачать файл: " + e.message);
+  }
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const res = String(reader.result || "");
+      resolve(res.includes(",") ? res.split(",")[1] : res);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function saveBlob(blob, filename) {
+  try {
+    if (window.WOSB_MOBILE && await window.WOSB_MOBILE.saveBlob(blob, filename)) return;
+  } catch (e) {
+    console.warn("Нативное сохранение недоступно", e);
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename || "file";
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
+}
+
+// ==================== Поиск ====================
+async function runSearch() {
+  const query = document.getElementById("searchQuery").value.trim();
+  const box = document.getElementById("searchResults");
+  if (!query) {
+    setStatus("searchStatus", "Введите запрос.", "warn");
+    return;
+  }
+  setStatus("searchStatus", "Поиск…");
+  box.innerHTML = '<div class="file-item"><div class="file-icon"><span class="spinner"></span></div><div class="file-info">Идёт семантический поиск…</div></div>';
+
+  try {
+    const d = await apiJson("/api/search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: query })
+    });
+    if (!d.ok) {
+      box.innerHTML = "";
+      setStatus("searchStatus", "Ошибка: " + d.error, "err");
+      return;
+    }
+    renderSearchResults(d.results || [], d.query || query);
+    setStatus("searchStatus", (d.results || []).length + " результат(ов)", "ok");
+  } catch (e) {
+    box.innerHTML = "";
+    setStatus("searchStatus", "Ошибка соединения с сервером", "err");
+  }
+}
+
+function renderSearchResults(items, query) {
+  const box = document.getElementById("searchResults");
+  box.innerHTML = "";
+  if (!items.length) {
+    box.innerHTML = '<div style="padding:16px;color:var(--muted);text-align:center;">Ничего не найдено.</div>';
+    return;
+  }
+
+  const list = document.createElement("div");
+  list.className = "file-list";
+  items.forEach((item) => {
+    const row = document.createElement("div");
+    row.className = "file-item";
+
+    const icon = document.createElement("div");
+    icon.className = "file-icon";
+    icon.textContent = "📄";
+
+    const info = document.createElement("div");
+    info.className = "file-info";
+    const name = document.createElement("div");
+    name.className = "file-name";
+    name.textContent = item.name || item.path;
+    const meta = document.createElement("div");
+    meta.className = "file-meta";
+    const score = Math.round((Number(item.score) || 0) * 100);
+    meta.textContent = item.path + " · релевантность " + score + "% · " + formatSize(item.size);
+    info.appendChild(name);
+    info.appendChild(meta);
+
+    row.appendChild(icon);
+    row.appendChild(info);
+    row.onclick = () => openFile(item.path);
+    list.appendChild(row);
+  });
+  box.appendChild(list);
+}
+
+// ==================== Чат ====================
+function addChatMessage(role, text) {
+  const box = document.getElementById("chatBox");
+  const div = document.createElement("div");
+  div.className = "msg " + role + (role === "assistant" && text && text.startsWith("Ошибка") ? " err" : "");
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div;
+}
+
+async function sendMessage() {
+  const input = document.getElementById("chatInput");
+  const text = input.value.trim();
+  const docPath = document.getElementById("chatDocPath").value.trim();
+  if (!text) return;
+
+  addChatMessage("user", text);
+  input.value = "";
+  const thinking = addChatMessage("assistant", "Думаю…");
+
+  try {
+    // Мобильный слой: ПК → прямой BYOK → WOSB AI (вне домашней сети).
+    if (window.WOSB_MOBILE && window.WOSB_MOBILE.askAssistant) {
+      const res = await window.WOSB_MOBILE.askAssistant(text, docPath);
+      thinking.remove();
+      if (res.ok) {
+        addChatMessage("assistant", res.text || "(пустой ответ)");
+        if (res.source === "direct" || res.source === "wosb") {
+          setStatus("chatMode", res.note || "Прямой режим", "warn");
+        } else {
+          setStatus("chatMode", "Режим: сервер ПК", "ok");
+        }
+        if (res.source === "pc" && !docPath) {
+          window.WOSB_MOBILE.pushChat("user", text);
+          window.WOSB_MOBILE.pushChat("assistant", res.text || "");
+        }
+      } else {
+        addChatMessage("assistant", res.text || "Ошибка: не удалось получить ответ");
+        if (res.pcReachable) {
+          setStatus("chatMode", "ПК доступен, но LLM не настроен: " + (res.pcError || "нет провайдера"), "warn");
+        } else {
+          setStatus("chatMode", "Нет соединения с ПК", "err");
+        }
+      }
+      return;
+    }
+
+    let d;
+    if (docPath) {
+      d = await apiJson("/api/llm/ask-document", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: text, path: docPath })
+      });
+      thinking.remove();
+      if (d.ok) {
+        addChatMessage("assistant", d.answer || "(пустой ответ)");
+      } else {
+        addChatMessage("assistant", "Ошибка: " + (d.error || "неизвестно"));
+      }
+    } else {
+      d = await apiJson("/api/llm/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: [{ role: "user", content: text }], temperature: 0.7 })
+      });
+      thinking.remove();
+      if (d.ok) {
+        addChatMessage("assistant", d.response || "(пустой ответ)");
+      } else {
+        addChatMessage("assistant", "Ошибка: " + (d.error || "неизвестно"));
+      }
+    }
+  } catch (e) {
+    thinking.remove();
+    addChatMessage("assistant", "Ошибка соединения: " + e.message);
+  }
+}
+
+function updateChatMode() {
+  const el = document.getElementById("chatMode");
+  if (!el) return;
+  const m = mobileApi();
+  if (!m) {
+    el.textContent = "Режим: сервер ПК";
+    return;
+  }
+  const provider = m.activeLocalProvider();
+  const token = localStorage.getItem(m.keys.token);
+  if (token && provider) {
+    el.textContent = "Прямой режим готов: " + (provider.name || provider.key) + " + WOSB ID (при недоступности ПК).";
+  } else if (token) {
+    el.textContent = "Прямой режим готов: WOSB AI по токену WOSB ID (при недоступности ПК).";
+  } else if (provider) {
+    el.textContent = "Прямой режим готов: " + (provider.name || provider.key) + " (при недоступности ПК).";
+  } else {
+    el.textContent = "Режим: сервер ПК. Для работы вне Wi-Fi добавьте токен WOSB ID или API-ключ.";
+  }
+}
+
+document.getElementById("chatInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+
+// ==================== BYOK провайдеры ====================
+const PRESETS = {
+  "wosb-ai": { name: "WOSB AI", base_url: "https://ai.wosb-chat.us.ci/api/v1", default_model: "groq_gpt_120" },
+  "groq": { name: "Groq", base_url: "https://api.groq.com/openai/v1", default_model: "llama-3.3-70b-versatile" },
+  "openrouter": { name: "OpenRouter", base_url: "https://openrouter.ai/api/v1", default_model: "qwen/qwen-2.5-coder-32b-instruct:free" },
+  "deepseek": { name: "DeepSeek", base_url: "https://api.deepseek.com/v1", default_model: "deepseek-chat" },
+  "gemini": { name: "Google Gemini", base_url: "https://generativelanguage.googleapis.com/v1beta/openai", default_model: "gemini-2.5-flash" },
+  "ollama": { name: "Ollama (локально)", base_url: "http://localhost:11434/v1", default_model: "llama3.1" }
+};
 
 function maskKey(key) {
   key = String(key || "");
-  if (!key) return "";
-  if (key.length <= 8) return "*".repeat key.length;
-  return key.slice(0, 4) + "…" + "*".repeat (key.length - 8) + key.slice(-4);
+  if (!key) return "—";
+  if (key.length <= 10) return key.slice(0, 3) + "…";
+  return key.slice(0, 6) + "…" + key.slice(-4);
 }
 
-async function applyPreset() {
-  const p = document.getElementById('provPreset').value;
-  if (!p) return;
-  const presets = {
-    'wosb-ai': { name: 'WOSB AI', base_url: 'https://ai.wosb-chat.us.ci/api/v1', default_model: 'groq_gpt_120' },
-    'groq': { name: 'Groq', base_url: 'https://api.groq.com/openai/v1', default_model: 'llama-3.3-70b-versatile' },
-    'openrouter': { name: 'OpenRouter', base_url: 'https://openrouter.ai/api/v1', default_model: 'qwen/qwen-2.5-coder-32b-instruct:free' },
-    'deepseek': { name: 'DeepSeek', base_url: 'https://api.deepseek.com/v1', default_model: 'deepseek-chat' },
-    'gemini': { name: 'Google Gemini', base_url: 'https://generativelanguage.googleapis.com/v1beta/openai', default_model: 'gemini-2.5-flash' },
-    'ollama': { name: 'Ollama (локально)', base_url: 'http://localhost:11434/v1', default_model: 'llama3.1' },
-  };
-  const sel = document.getElementById('provPreset');
-  const pData = presets[p];
-  if (pData) {
-    document.getElementById('provName').value = pData.name;
-    document.getElementById('provUrl').value = pData.base_url;
-    document.getElementById('provModel').value = pData.default_model;
+function providerRow(key, p, isActive, isLocal) {
+  const row = document.createElement("div");
+  row.className = "file-item";
+
+  const info = document.createElement("div");
+  info.className = "file-info";
+  const name = document.createElement("div");
+  name.className = "file-name";
+  name.textContent = p.name || key;
+  const meta = document.createElement("div");
+  meta.className = "file-meta";
+  meta.textContent = key + " · " + (p.base_url || "") + " · " + (p.model || "") +
+    " · ключ: " + maskKey(p.api_key) + (isLocal ? " · на телефоне" : "");
+  info.appendChild(name);
+  info.appendChild(meta);
+
+  const actions = document.createElement("div");
+  actions.className = "row";
+  actions.style.flexWrap = "nowrap";
+
+  const act = document.createElement("button");
+  act.className = "btn ghost small";
+  act.textContent = isActive ? "Активен" : "Активировать";
+  act.onclick = () => setActiveProvider(key);
+  actions.appendChild(act);
+
+  const del = document.createElement("button");
+  del.className = "btn ghost small";
+  del.textContent = "Удалить";
+  del.onclick = () => removeProvider(key);
+  actions.appendChild(del);
+
+  row.appendChild(info);
+  row.appendChild(actions);
+  return row;
+}
+
+async function loadProviders() {
+  const list = document.getElementById("providersList");
+  const sel = document.getElementById("provPreset");
+  sel.innerHTML = '<option value="">— вручную —</option>';
+  Object.keys(PRESETS).forEach((key) => {
+    const o = document.createElement("option");
+    o.value = key;
+    o.textContent = PRESETS[key].name;
+    sel.appendChild(o);
+  });
+
+  list.innerHTML = "";
+  let providers = {};
+  let activeKey = "";
+  let serverOk = false;
+  try {
+    const d = await apiJson("/api/llm/providers");
+    if (d.ok) {
+      providers = d.providers || {};
+      activeKey = d.active || "";
+      serverOk = true;
+    }
+  } catch (e) {}
+
+  const m = mobileApi();
+  const local = m ? m.localProviders() : [];
+  const serverKeys = Object.keys(providers);
+  const localOnly = local.filter((p) => !serverKeys.includes(p.key));
+
+  if (!serverKeys.length && !localOnly.length) {
+    list.innerHTML = serverOk
+      ? '<div class="card" style="color:var(--muted);font-size:13px;">Провайдеры пока не добавлены. Заполните форму выше — ключ хранится локально (BYOK).</div>'
+      : '<div class="card" style="color:var(--muted);font-size:13px;">Сервер ПК недоступен. Добавьте API-ключ — он сохранится на телефоне и будет работать в прямом режиме.</div>';
+    return;
   }
+
+  serverKeys.forEach((key) => {
+    const p = providers[key] || {};
+    list.appendChild(providerRow(key, p, !!p.active || activeKey === key, false));
+  });
+  localOnly.forEach((p) => {
+    list.appendChild(providerRow(p.key, p, !!p.active, true));
+  });
+
+  if (!serverOk) {
+    list.insertAdjacentHTML("afterbegin",
+      '<div class="status warn" style="padding:6px 2px;">Сервер ПК недоступен — показаны ключи, сохранённые на телефоне.</div>');
+  }
+}
+
+function applyPreset() {
+  const key = document.getElementById("provPreset").value;
+  const p = PRESETS[key];
+  if (!p) return;
+  document.getElementById("provName").value = p.name;
+  document.getElementById("provUrl").value = p.base_url;
+  document.getElementById("provModel").value = p.default_model;
 }
 
 async function saveProvider() {
-  const key = document.getElementById('provName').value.trim().toLowerCase().replace(/\s/g, '-');
-  const name = document.getElementById('provName').value.trim();
-  const base_url = document.getElementById('provUrl').value.trim();
-  const model = document.getElementById('provModel').value.trim();
-  const api_key = document.getElementById('provKey').value.trim();
-  const active = document.getElementById('provActive').checked;
-  
+  const name = document.getElementById("provName").value.trim();
+  const base_url = document.getElementById("provUrl").value.trim();
+  const model = document.getElementById("provModel").value.trim();
+  const api_key = document.getElementById("provKey").value.trim();
+  const active = document.getElementById("provActive").checked;
+  const presetKey = document.getElementById("provPreset").value;
+  const key = (presetKey || name).toLowerCase().replace(/\s+/g, "-");
+
   if (!key || !base_url || !model || !api_key) {
-    alert('Все поля обязательны'); return;
+    setStatus("provStatus", "Заполните все поля (имя/базовый URL/модель/ключ).", "err");
+    return;
   }
-  
-  // Сохраняем провайдера в локальное хранилище Capacitor
-  const { Storage } = window.Capacitor.Plugins;
+
+  const entry = { key: key, name: name || key, base_url: base_url, model: model, api_key: api_key, active: active };
+  let serverOk = false;
+  let serverError = "";
   try {
-    let data = {};
-    try {
-      const existing = await Storage.get({ key: 'llm_providers' });
-      if (existing && existing.value) {
-        data = JSON.parse(existing.value);
-      }
-    } catch (e) {}
-    
-    data.providers = data.providers || {};
-    data.providers[key] = {
-      name: name,
-      base_url: base_url.rstrip('/'),
-      model: model,
-      api_key: api_key,
-      active: active
-    };
-    
-    // Если активен, деактивируем других
-    if (active) {
-      for (const k of Object.keys(data.providers)) {
-        if (k !== key) data.providers[k].active = false;
-      }
-    }
-    data.active = key;
-    
-    await Storage.set({ key: 'llm_providers', value: JSON.stringify(data) });
-    llmProviders = data;
-    loadProviders();
+    const d = await apiJson("/api/llm/providers", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(entry)
+    });
+    if (d.ok) serverOk = true;
+    else serverError = d.error || "";
   } catch (e) {
-    alert('Ошибка сохранения: ' + e);
+    serverError = e.message;
   }
+
+  // Всегда держим локальную копию — она нужна для прямого режима на телефоне.
+  if (window.WOSB_MOBILE) window.WOSB_MOBILE.saveLocalProvider(entry);
+
+  document.getElementById("provKey").value = "";
+  if (serverOk) {
+    setStatus("provStatus", "Провайдер сохранён на ПК и телефоне: " + key, "ok");
+  } else {
+    setStatus("provStatus", "ПК недоступен (" + serverError + ") — ключ сохранён на телефоне для прямого режима: " + key, "warn");
+  }
+  loadProviders();
+  updateChatMode();
 }
 
 async function removeProvider(key) {
-  if (!confirm('Удалить провайдера ' + key + '?')) return;
-  
-  const { Storage } = window.Capacitor.Plugins;
+  if (!confirm("Удалить провайдера " + key + "?")) return;
   try {
-    let data = await Storage.get({ key: 'llm_providers' });
-    if (data && data.value) {
-      let obj = JSON.parse(data.value);
-      obj.providers = obj.providers || {};
-      delete obj.providers[key];
-      if (obj.active === key) obj.active = 'wosb-ai'; // fallback
-      await Storage.set({ key: 'llm_providers', value: JSON.stringify(obj) });
-    }
-    llmProviders = obj || { providers: {}, active: 'wosb-ai' };
-    loadProviders();
-  } catch (e) {
-    alert('Ошибка удаления: ' + e);
-  }
+    await fetch(apiUrl("/api/llm/providers/" + encodeURIComponent(key)), { method: "DELETE" });
+  } catch (e) {}
+  if (window.WOSB_MOBILE) window.WOSB_MOBILE.removeLocalProvider(key);
+  loadProviders();
+  updateChatMode();
 }
 
 async function setActiveProvider(key) {
-  const { Storage } = window.Capacitor.Plugins;
   try {
-    const existing = await Storage.get({ key: 'llm_providers' });
-    if (existing && existing.value) {
-      let obj = JSON.parse(existing.value);
-      obj.active = key;
-      await Storage.set({ key: 'llm_providers', value: JSON.stringify(obj) });
-    }
-    llmProviders = await (await Storage.get({ key: 'llm_providers' })).value ? JSON.parse((await Storage.get({ key: 'llm_providers' })).value) : { providers: {}, active: key };
-    loadProviders();
-  } catch (e) {
-    alert('Ошибка: ' + e);
-  }
+    await fetch(apiUrl("/api/llm/providers/" + encodeURIComponent(key) + "/active"), { method: "POST" });
+  } catch (e) {}
+  if (window.WOSB_MOBILE) window.WOSB_MOBILE.setLocalActive(key);
+  loadProviders();
+  updateChatMode();
 }
 
-// === Авторизация токена WOSB ID (хранится локально) ===
-
+// ==================== Авторизация ====================
 async function loadAuth() {
   try {
-    // Читаем токен из локального хранилища
-    const { Storage } = window.Capacitor.Plugins;
-    const tokenData = await Storage.get({ key: 'vault_token' });
-    const token = tokenData && tokenData.value ? tokenData.value : '';
-    
-    document.getElementById('authStatus').innerHTML = 'Вход: ' + (token ? '<span style="color:var(--ok)">OK</span>' : '<span style="color:var(--muted)">не выполнен</span>');
-    document.getElementById('vaultToken').value = token;
+    const d = await apiJson("/api/auth/status");
+    const el = document.getElementById("authStatus");
+    if (d.local_mode) {
+      el.innerHTML = 'Вход: <span style="color:var(--ok)">локальный режим</span>';
+      setMobileSub("ПК: " + apiBase.replace(/^https?:\/\//, "") + " · локальный режим", "ok");
+    } else if (d.authenticated) {
+      el.innerHTML = 'Вход: <span style="color:var(--ok)">OK</span>' + (d.token ? " " + d.token : "");
+      setMobileSub("ПК: " + apiBase.replace(/^https?:\/\//, "") + " · вход выполнен", "ok");
+    } else {
+      el.innerHTML = 'Вход: <span style="color:var(--muted)">не выполнен</span>';
+      setMobileSub("ПК: " + apiBase.replace(/^https?:\/\//, ""), "");
+    }
   } catch (e) {
-    document.getElementById('authStatus').innerHTML = 'Вход: ошибка';
+    document.getElementById("authStatus").innerHTML = 'Вход: <span style="color:var(--err)">нет связи</span>';
+    setMobileSub("офлайн · кэш телефона", "warn");
   }
 }
-
 async function saveToken() {
-  const token = document.getElementById('vaultToken').value.trim();
-  const status = document.getElementById('tokenStatus');
-  if (!token) { status.textContent = 'Укажите токен.'; status.className = 'status err'; return; }
-  
-  const { Storage } = window.Capacitor.Plugins;
+  const token = document.getElementById("vaultToken").value.trim();
+  if (!token) {
+    setStatus("tokenStatus", "Укажите токен.", "err");
+    return;
+  }
+  setStatus("tokenStatus", "Проверка токена…");
   try {
-    await Storage.set({ key: 'vault_token', value: token });
-    document.getElementById('tokenStatus').textContent = 'Токен сохранён.';
-    document.getElementById('tokenStatus').className = 'status ok';
+    const d = await apiJson("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: token })
+    });
+    if (!d.ok) {
+      setStatus("tokenStatus", "Ошибка: " + d.error, "err");
+      return;
+    }
+    setStatus("tokenStatus", "Токен сохранён: " + d.token, "ok");
+    document.getElementById("vaultToken").value = "";
+    if (window.WOSB_MOBILE) await window.WOSB_MOBILE.setToken(token, { username: d.username || "", tier: d.tier || "", site: window.WOSB_MOBILE.site });
     loadAuth();
-    loadFiles();
+    loadIdentity();
+    updateChatMode();
+    loadFiles(currentDir);
   } catch (e) {
-    status.textContent = 'Ошибка сохранения: ' + e;
-    status.className = 'status err';
+    setStatus("tokenStatus", "Ошибка соединения: " + e.message, "err");
   }
 }
 
 async function clearToken() {
-  const { Storage } = window.Capacitor.Plugins;
   try {
-    await Storage.remove({ key: 'vault_token' });
-    document.getElementById('vaultToken').value = '';
-    document.getElementById('tokenStatus').textContent = 'Токен удалён.';
-    document.getElementById('tokenStatus').className = 'status';
-    loadAuth();
-    loadFiles();
+    await fetch(apiUrl("/api/auth/logout"), { method: "POST" });
   } catch (e) {}
+  if (window.WOSB_MOBILE) await window.WOSB_MOBILE.wosbIdLogout();
+  document.getElementById("vaultToken").value = "";
+  setStatus("tokenStatus", "Токен удалён (ПК и телефон).", "");
+  loadAuth();
+  loadIdentity();
+  updateChatMode();
+  loadFiles(currentDir);
 }
 
-// === ONNX статус (локальная проверка) ===
-
-async function loadSettings() {
+// ==================== WOSB ID / подключение к ПК ====================
+async function syncTokenToPc(token) {
   try {
-    // ONNX движок доступен, если модели скачаны в папке models/
-    const { Filesystem, Directory } = window.Capacitor.Plugins;
-    const modelsDir = 'models';
-    
-    let ready = false;
-    let available = false;
-    
+    const d = await apiJson("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: token })
+    });
+    return !!d.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function wosbIdLoginUI() {
+  const input = document.getElementById("idToken");
+  const token = (input.value || "").trim();
+  if (!token) {
+    setStatus("idStatus", "Введите токен WOSB ID.", "err");
+    return;
+  }
+  const m = mobileApi();
+  if (!m) {
+    setStatus("idStatus", "Мобильный слой недоступен.", "err");
+    return;
+  }
+  setStatus("idStatus", "Проверка токена на ai.wosb-chat.us.ci…");
+  const res = await m.wosbIdLogin(token);
+  if (!res.ok) {
+    setStatus("idStatus", "Токен не принят: " + res.error, "err");
+    return;
+  }
+  await m.prefSet(m.keys.token, token);
+  input.value = "";
+  const account = res.account || {};
+  const offline = !!account.offline;
+  setStatus("idStatus", offline
+    ? "Токен принят офлайн: формат wosb-api// корректен, прямой режим доступен."
+    : "Вход выполнен: " + (account.username || account.name || "WOSB ID") +
+      (account.tier != null ? " · уровень " + account.tier : ""), "ok");
+  await syncTokenToPc(token);
+  loadIdentity();
+  loadAuth();
+  updateChatMode();
+}
+
+async function wosbIdLogoutUI() {
+  const m = mobileApi();
+  if (!m) return;
+  if (!confirm("Выйти из WOSB ID на этом устройстве?")) return;
+  await m.wosbIdLogout();
+  setStatus("idStatus", "Токен WOSB ID удалён с телефона.", "");
+  setTokenStatusSafe("Токен удалён (телефон).");
+  loadIdentity();
+  updateChatMode();
+}
+
+function setTokenStatusSafe(text) {
+  if (document.getElementById("tokenStatus")) setStatus("tokenStatus", text, "");
+}
+
+function loadIdentity() {
+  const m = mobileApi();
+  const accountEl = document.getElementById("idAccount");
+  const badge = document.getElementById("idBadge");
+  const pcInput = document.getElementById("idPcAddress");
+  if (!accountEl) return;
+
+  if (pcInput && (!pcInput.value || pcInput.value === "http://127.0.0.1:8788")) {
+    pcInput.value = apiBase;
+  }
+
+  if (!m) {
+    accountEl.textContent = "Мобильный слой не загружен";
+    return;
+  }
+
+  const token = localStorage.getItem(m.keys.token) || "";
+  const acc = m.getAccount();
+  if (token) {
+    const name = (acc && (acc.username || acc.name)) || "WOSB ID";
+    accountEl.textContent = name + " · " + m.maskToken(token) +
+      (acc && acc.offline ? " · офлайн-формат" : "");
+    badge.textContent = acc && acc.offline ? "формат OK" : "подключён";
+    badge.className = "offline-badge ok";
+  } else {
+    accountEl.textContent = "Вход не выполнен";
+    badge.textContent = "офлайн";
+    badge.className = "offline-badge";
+  }
+
+  const provider = m.activeLocalProvider();
+  const direct = [];
+  if (token) direct.push("WOSB AI (токен WOSB ID)");
+  if (provider) direct.push((provider.name || provider.key) + " (BYOK)");
+  setStatus("idDirectInfo",
+    direct.length
+      ? "Прямой режим готов: " + direct.join(", ") + ". Кэш документов: " + m.listCached().length + "."
+      : "Прямой режим не настроен: добавьте токен WOSB ID или API-ключ.",
+    direct.length ? "ok" : "warn");
+
+  renderOfflineCache();
+}
+
+async function connectPc() {
+  const input = document.getElementById("idPcAddress");
+  let val = (input.value || "").trim().replace(/\/+$/, "");
+  if (val && !/^https?:\/\//i.test(val)) val = "http://" + val;
+  if (val && !/:\d+$/.test(val)) val += ":8788";
+  if (!/^https?:\/\/.+/i.test(val)) {
+    setStatus("idPcStatus", "Введите IP-адрес ПК, например 192.168.1.10", "err");
+    return;
+  }
+  setStatus("idPcStatus", "Проверка " + val + "…");
+  try {
+    const r = await fetch(val + "/api/health", { cache: "no-store" });
+    const d = await r.json();
+    if (!d.ok) throw new Error("сервер не подтвердил статус");
+    apiBase = val;
+    localStorage.setItem(API_STORAGE_KEY, val);
+    if (mobileApi()) await mobileApi().prefSet(mobileApi().keys.apiBase, val);
+    input.value = val;
+    document.getElementById("apiBaseInput").value = val;
+    setStatus("idPcStatus", "Подключено: " + d.app + " v" + d.version, "ok");
+    setMobileSub("ПК: " + val.replace(/^https?:\/\//, ""), "ok");
     try {
-      const info = await Filesystem.getInfo({ directory: Directory.Document, path: modelsDir });
-      available = true;
-      ready = info.isFile; // Упрощенная проверка
-    } catch (e) {
-      available = false;
-    }
-    
-    document.getElementById('onnxStatus').textContent = 'ONNX: ' + (ready ? 'готово' : 'недоступно') + ' (' + (available ? 'есть пакеты' : 'нет пакетов') + ')';
-    document.getElementById('onnxStatus').className = 'status ' + (ready ? 'ok' : 'warn');
-    document.getElementById('onnxStatus2').textContent = ready ? 'Движок готов' : 'Движок не инициализирован (модель скачается при первом использовании)';
-    document.getElementById('onnxStatus2').className = 'status ' + (ready ? 'ok' : 'warn');
+      const info = await apiJson("/api/info");
+      if (info.ok) {
+        document.getElementById("idServerInfo").textContent =
+          "LAN: " + info.url_lan + "\nХранилище: " + info.vault_dir;
+      }
+    } catch (e) {}
+    // Токен, сохранённый на телефоне, сразу переносим на ПК.
+    const token = mobileApi() ? localStorage.getItem(mobileApi().keys.token) : "";
+    if (token) syncTokenToPc(token);
+    refreshAll();
+    loadIdentity();
+  } catch (e) {
+    setStatus("idPcStatus",
+      "ПК недоступен по адресу " + val + ". Проверьте Wi-Fi и что сервер запущен. (" + e.message + ")",
+      "err");
+    setMobileSub("офлайн · кэш телефона", "warn");
+  }
+}
+
+// ==================== Настройки ====================
+async function loadSettings() {
+  document.getElementById("apiBaseInput").value = apiBase;
+
+  try {
+    const d = await apiJson("/api/onnx/status");
+    const ready = !!d.ready;
+    const available = !!d.available;
+    const label = ready ? "готово" : (available ? "доступен (ленивая загрузка)" : "нет пакетов");
+    document.getElementById("onnxStatus").textContent = "ONNX: " + label;
+    document.getElementById("onnxStatus").className = "status " + (ready ? "ok" : (available ? "" : "warn"));
+    document.getElementById("onnxStatus2").textContent = ready
+      ? "Движок готов — семантический поиск по смыслу работает офлайн."
+      : (available
+          ? "ONNX-пакеты установлены, модель подхватится из models/ при первом поиске."
+          : "ONNX недоступен: не установлены пакеты onnxruntime/tokenizers/numpy.")
+        + (d.error ? " Причина: " + d.error : "");
+    document.getElementById("onnxStatus2").className = "status " + (ready ? "ok" : (available ? "" : "warn"));
     window.onnxReady = ready;
+  } catch (e) {
+    document.getElementById("onnxStatus2").textContent = "Не удалось получить статус ONNX.";
+    document.getElementById("onnxStatus2").className = "status err";
+  }
+
+  await loadAuth();
+
+  try {
+    const info = await apiJson("/api/info");
+    const box = document.getElementById("serverInfo");
+    if (info.ok) {
+      box.textContent =
+        "Версия: " + info.version + "\n" +
+        "Локальный адрес: " + info.url_local + "\n" +
+        "Адрес для телефона: " + info.url_lan + "\n" +
+        "Хранилище: " + info.vault_dir + "\n" +
+        "Конфиг авторизации: " + (info.config_path || "—") + "\n" +
+        "Локальный режим: " + (info.local_mode ? "да" : "нет");
+      document.getElementById("serverStatus").innerHTML =
+        'Сервер: <span style="color:var(--ok)">' + info.version + "</span>";
+    }
+  } catch (e) {
+    document.getElementById("serverInfo").textContent = "Сервер недоступен: " + apiBase;
+  }
+}
+
+function saveApiBase() {
+  const val = document.getElementById("apiBaseInput").value.trim().replace(/\/+$/, "");
+  if (!/^https?:\/\/.+/.test(val)) {
+    setStatus("apiBaseStatus", "Адрес должен начинаться с http:// или https://", "err");
+    return;
+  }
+  localStorage.setItem(API_STORAGE_KEY, val);
+  if (window.WOSB_MOBILE) window.WOSB_MOBILE.prefSet(window.WOSB_MOBILE.keys.apiBase, val);
+  apiBase = val;
+  setStatus("apiBaseStatus", "Адрес сохранён: " + apiBase, "ok");
+  refreshAll();
+}
+
+function resetApiBase() {
+  localStorage.removeItem(API_STORAGE_KEY);
+  if (window.WOSB_MOBILE) window.WOSB_MOBILE.prefRemove(window.WOSB_MOBILE.keys.apiBase);
+  apiBase = computeApiBase();
+  document.getElementById("apiBaseInput").value = apiBase;
+  setStatus("apiBaseStatus", "Сброшено на " + apiBase, "ok");
+  refreshAll();
+}
+
+async function checkConnection() {
+  const val = document.getElementById("apiBaseInput").value.trim().replace(/\/+$/, "") || apiBase;
+  setStatus("apiBaseStatus", "Проверка " + val + "…");
+  try {
+    const r = await fetch(val + "/api/health", { cache: "no-store" });
+    const d = await r.json();
+    if (d.ok) {
+      setStatus("apiBaseStatus", "Связь есть: " + d.app + " v" + d.version, "ok");
+    } else {
+      setStatus("apiBaseStatus", "Сервер ответил, но не подтвердил статус.", "warn");
+    }
+  } catch (e) {
+    setStatus("apiBaseStatus", "Нет связи с " + val + " (" + e.message + ")", "err");
+  }
+}
+
+function refreshAll() {
+  loadAuth();
+  loadFiles(currentDir);
+  if (currentPage === "settings") loadSettings();
+  if (currentPage === "providers") loadProviders();
+  if (currentPage === "identity") loadIdentity();
+  updateChatMode();
+  renderOfflineCache();
+}
+
+// ==================== QR-код ====================
+async function showQR() {
+  const panel = document.getElementById("qrPanel");
+  const container = document.getElementById("qrContainer");
+  const urlEl = document.getElementById("qrUrl");
+  panel.classList.remove("hidden");
+  container.innerHTML = '<div class="status">Получение адреса…</div>';
+  urlEl.textContent = "";
+
+  let url = apiBase;
+  try {
+    const info = await apiJson("/api/info");
+    if (info.ok && info.url_lan) url = info.url_lan;
   } catch (e) {}
-}
 
-function toggleOnnx() {
-  loadSettings();
-}
-
-// === QR код ===
-
-function showQR() {
-  const panel = document.getElementById('qrPanel');
-  panel.classList.remove('hidden');
-  const container = document.getElementById('qrContainer');
-  container.innerHTML = '';
-  const url = window.location.origin + '/';
-  const img = document.createElement('img');
-  img.className = 'qr-img';
-  img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + encodeURIComponent(url);
+  container.innerHTML = "";
+  const img = document.createElement("img");
+  img.className = "qr-img";
+  img.alt = "QR-код " + url;
+  img.src = "https://api.qrserver.com/v1/create-qr-code/?size=360x360&data=" + encodeURIComponent(url);
   img.onerror = () => {
-    container.innerHTML = '<div style="font-size:12px;color:var(--muted);margin-top:30px;">QR-код недоступен оффлайн.<br>Откройте вручную:<br><b>' + url + '</b></div>';
+    container.innerHTML = "";
+    const fallback = document.createElement("div");
+    fallback.style.cssText = "font-size:12px;color:var(--muted);margin-top:30px;";
+    fallback.textContent = "QR-код недоступен офлайн. Откройте вручную: " + url;
+    container.appendChild(fallback);
   };
   container.appendChild(img);
+  urlEl.textContent = url;
+
+  const copyBtn = document.createElement("button");
+  copyBtn.className = "btn ghost small";
+  copyBtn.style.marginTop = "8px";
+  copyBtn.textContent = "Копировать адрес";
+  copyBtn.onclick = async () => {
+    try { await navigator.clipboard.writeText(url); copyBtn.textContent = "Скопировано"; }
+    catch (e) { copyBtn.textContent = url; }
+  };
+  container.appendChild(copyBtn);
 }
 
-// === PWA установка ===
-
-async function installPWA() {
-  // Capacitor handles PWA installation differently
-  // Можно вызвать Capacitor.addListener для beforeinstallprompt
-  // Но для Capacitor Android/iOS установка происходит через меню браузера
-  document.getElementById('installBar').classList.add('hidden');
+function hideQR() {
+  document.getElementById("qrPanel").classList.add("hidden");
 }
 
-// === Старт ===
-
-document.addEventListener('DOMContentLoaded', () => {
-  loadAuth();
-  loadFiles();
-  loadProviders();
-  loadSettings();
-  setInterval(loadAuth, 30000);
-  showPage('files');
+// ==================== PWA ====================
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  document.getElementById("installBar").classList.remove("hidden");
 });
 
-// Helper: String.prototype.rstrip
-String.prototype.rstrip = function(ch) {
-  return this.replace(new RegExp(ch + '$'), '');
-};
+async function installPWA() {
+  document.getElementById("installBar").classList.add("hidden");
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    try { await deferredInstallPrompt.userChoice; } catch (e) {}
+    deferredInstallPrompt = null;
+  }
+}
 
-function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+if ("serviceWorker" in navigator && !isNativePlatform() && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/service-worker.js").catch(() => {});
+  });
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closePreview();
+});
+
+// ==================== Старт ====================
+document.addEventListener("DOMContentLoaded", async () => {
+  if (isNativePlatform()) document.body.classList.add("native-ui");
+  if (document.body.scrollWidth <= 820) document.body.classList.add("compact-ui");
+
+  // Подтягиваем настройки, токен и кэш из @capacitor/preferences.
+  try {
+    if (window.WOSB_MOBILE && window.WOSB_MOBILE.hydrate) await window.WOSB_MOBILE.hydrate();
+  } catch (e) {}
+
+  apiBase = computeApiBase();
+  const input = document.getElementById("apiBaseInput");
+  if (input) input.value = apiBase;
+  setStatus("apiBaseStatus", "Текущий адрес: " + apiBase);
+
+  loadAuth();
+  loadFiles("");
+  loadProviderPresets();
+  loadSettings();
+  loadIdentity();
+  updateChatMode();
+  renderOfflineCache();
+
+  setInterval(() => {
+    if (document.visibilityState === "visible") loadAuth();
+  }, 30000);
+});
+
+function loadProviderPresets() {
+  const sel = document.getElementById("provPreset");
+  if (!sel || sel.options.length > 0) return;
+  Object.keys(PRESETS).forEach((key) => {
+    const o = document.createElement("option");
+    o.value = key;
+    o.textContent = PRESETS[key].name;
+    sel.appendChild(o);
+  });
+}
 </script>
 </body>
 </html>

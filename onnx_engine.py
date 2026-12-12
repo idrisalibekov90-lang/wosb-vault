@@ -16,6 +16,7 @@ import json
 import math
 import os
 import re
+import sys
 import threading
 from pathlib import Path
 from typing import Optional
@@ -40,12 +41,52 @@ except ImportError:  # pragma: no cover
     Tokenizer = None  # type: ignore
 
 
-MODELS_DIR = Path(__file__).resolve().parent / "models"
+def _bundle_dir() -> Path:
+    """Папка ресурсов: sys._MEIPASS в onefile-сборке PyInstaller, иначе папка скрипта."""
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        return Path(meipass)
+    return Path(__file__).resolve().parent
+
+
+def _data_dir() -> Path:
+    """Папка рядом с .exe (или скриптом) — сюда можно писать модели."""
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
+    return Path(__file__).resolve().parent
+
+
 MODEL_NAME = "rubert-tiny2"
+
+# models/, вшитая в сборку (--add-data "models;models") — доступна через sys._MEIPASS.
+BUNDLED_MODELS_DIR = _bundle_dir() / "models"
+# models/, доступная для записи (рядом с .exe или в ~/.config/wosb-vault/models).
+MODELS_DIR = BUNDLED_MODELS_DIR if BUNDLED_MODELS_DIR.is_dir() else _data_dir() / "models"
+
+
+def _refresh_paths() -> None:
+    global MODEL_FILE, TOKENIZER_FILE, CONFIG_FILE
+    MODEL_FILE = _find_model_file(f"{MODEL_NAME}.onnx")
+    TOKENIZER_FILE = _find_model_file(f"{MODEL_NAME}-tokenizer.json")
+    CONFIG_FILE = _find_model_file(f"{MODEL_NAME}-config.json", prefer_existing=True)
+
+
+def _find_model_file(name: str, prefer_existing: bool = True) -> Path:
+    """Искать модель в вшитой папке (_MEIPASS), затем в папке для записи."""
+    candidates = [BUNDLED_MODELS_DIR / name, MODELS_DIR / name]
+    for cand in candidates:
+        try:
+            if cand.is_file():
+                return cand
+        except OSError:
+            continue
+    return candidates[-1]
+
+
 # Финальная оптимизированная ONNX-модель (используется для инференса).
-MODEL_FILE = MODELS_DIR / f"{MODEL_NAME}.onnx"
-TOKENIZER_FILE = MODELS_DIR / f"{MODEL_NAME}-tokenizer.json"
-CONFIG_FILE = MODELS_DIR / f"{MODEL_NAME}-config.json"
+MODEL_FILE = _find_model_file(f"{MODEL_NAME}.onnx")
+TOKENIZER_FILE = _find_model_file(f"{MODEL_NAME}-tokenizer.json")
+CONFIG_FILE = _find_model_file(f"{MODEL_NAME}-config.json")
 
 # rubert-tiny2: 312с эмбеддингов, 12 слоёв.
 EMBEDDING_DIM = 312
@@ -68,7 +109,20 @@ class OfflineEmbedder:
         self._init_error: Optional[str] = None
 
     def _ensure_models_dir(self) -> None:
-        MODELS_DIR.mkdir(parents=True, exist_ok=True)
+        global MODELS_DIR
+        try:
+            MODELS_DIR.mkdir(parents=True, exist_ok=True)
+            probe = MODELS_DIR / ".wtest"
+            probe.write_text("1", encoding="utf-8")
+            probe.unlink()
+        except Exception:
+            # Папка .exe только для чтения (Program Files) — пишем в профиль.
+            MODELS_DIR = Path.home() / ".config" / "wosb-vault" / "models"
+            try:
+                MODELS_DIR.mkdir(parents=True, exist_ok=True)
+            except Exception:
+                pass
+        _refresh_paths()
 
     def _download_file(self, url: str, dest: Path) -> bool:
         """Скачать файл с прогрессом (без зависимостей кроме urllib)."""
@@ -105,20 +159,25 @@ class OfflineEmbedder:
 
         if not MODEL_FILE.is_file():
             print("[ONNX] Скачивание модели rubert-tiny2…")
-            ok = ok and self._download_file(MODEL_URL, MODEL_FILE)
+            ok = ok and self._download_file(MODEL_URL, MODELS_DIR / MODEL_FILE.name)
 
         if not TOKENIZER_FILE.is_file():
             print("[ONNX] Скачивание токенизатора…")
-            ok = ok and self._download_file(TOKENIZER_URL, TOKENIZER_FILE)
+            ok = ok and self._download_file(TOKENIZER_URL, MODELS_DIR / TOKENIZER_FILE.name)
 
         # Конфиг модели.
         if not CONFIG_FILE.is_file():
+            cfg_dest = MODELS_DIR / CONFIG_FILE.name
             try:
                 import urllib.request
-                urllib.request.urlretrieve(f"{HF_BASE}/resolve/main/config.json", CONFIG_FILE)
+                urllib.request.urlretrieve(f"{HF_BASE}/resolve/main/config.json", cfg_dest)
             except Exception:
-                CONFIG_FILE.write_text("{}", encoding="utf-8")
+                try:
+                    cfg_dest.write_text("{}", encoding="utf-8")
+                except Exception:
+                    pass
 
+        _refresh_paths()
         return ok
 
     def initialize(self) -> bool:

@@ -1,21 +1,64 @@
 {
   "name": "wosbvault",
   "version": "1.0.0",
-  "scripts": {
-    "build": "echo 'Build step placeholder'",
-    "copy-www": "xcopy /E /Y ..\\..\\wosb_vault\\* www\\",
-    "cap": "npx cap"
-  },
+  "description": "WOSB Vault — умное файловое хранилище с оффлайн ONNX-поиском и BYOK-чатом",
+  "author": "WOSB",
   "private": true,
+  "main": "electron-main.js",
+  "scripts": {
+    "start": "electron .",
+    "cap": "npx cap",
+    "sync": "npx cap sync",
+    "build:server": "build_exe.bat",
+    "dist": "electron-builder --win portable",
+    "dist:dir": "electron-builder --win --dir"
+  },
   "dependencies": {
-    "@capacitor/core": "^7.0.0",
-    "@capacitor/cli": "^7.0.0",
     "@capacitor/android": "^7.0.0",
-    "@capacitor/ios": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
     "@capacitor/filesystem": "^7.0.0",
-    "@capacitor/share": "^7.0.0"
+    "@capacitor/ios": "^7.0.0",
+    "@capacitor/preferences": "^7.0.4",
+    "@capacitor/share": "^7.0.0",
+    "@capacitor/status-bar": "^7.0.6"
   },
   "devDependencies": {
-    "@types/node": "^20.0.0"
+    "@types/node": "^20.0.0",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "ci.us.wosb.vault",
+    "productName": "WOSB Vault",
+    "asar": true,
+    "directories": {
+      "output": "dist_electron"
+    },
+    "files": [
+      "electron-main.js",
+      "package.json",
+      "www/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "dist/WOSB_Vault_Server.exe",
+        "to": "WOSB_Vault_Server.exe"
+      }
+    ],
+    "win": {
+      "icon": "www/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "WOSB-Vault-${version}-portable.${ext}"
+    }
   }
 }

@@ -22,6 +22,23 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>WOSB Vault подключается к серверу хранилища в вашей локальной сети.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>WOSB Vault загружает документы и изображения из вашей медиатеки в хранилище.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>WOSB Vault сохраняет полученные файлы в вашу медиатеку.</string>
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

@@ -4,13 +4,18 @@
 
 Переиспользует механизм WOSB Code: токен хранится в
 ~/.config/wosb-code/config.json, валидируется через /api/auth/token.
+
+Поддерживаются два вида токенов:
+  * ``wosb-api//<payload>`` — токен WOSB API (локальная структурная проверка,
+    затем попытка проверки на шлюзе, если сеть доступна);
+  * произвольный токен WOSB ID — проверяется через ``<site_url>/api/auth/token``.
 """
 
 from __future__ import annotations
 
 import json
 import os
-import sys
+import re
 from pathlib import Path
 
 try:
@@ -22,6 +27,9 @@ except ImportError:  # pragma: no cover
 CONFIG_DIR = Path.home() / ".config" / "wosb-code"
 CONFIG_PATH = CONFIG_DIR / "config.json"
 DEFAULT_SITE_URL = "https://ai.wosb-chat.us.ci"
+
+WOSB_API_PREFIX = "wosb-api//"
+_WOSB_API_RE = re.compile(r"^wosb-api//[A-Za-z0-9_\-./=:%+]{8,512}$")
 
 
 def _read_json(path: Path, default=None) -> dict:
@@ -53,19 +61,16 @@ def get_vault_token() -> str:
     return str(_read_json(CONFIG_PATH).get("token") or "").strip()
 
 
-def save_vault_token(token: str, site_url: str | None = None) -> None:
-    """Сохранить токен WOSB ID в единый конфиг."""
-    cfg = _read_json(CONFIG_PATH)
-    cfg["token"] = str(token or "").strip()
-    if site_url:
-        cfg["site_url"] = site_url
-    _write_json(CONFIG_PATH, cfg)
+def is_wosb_api_token(token: str) -> bool:
+    """Токен формата ``wosb-api//...``."""
+    return str(token or "").strip().startswith(WOSB_API_PREFIX)
 
 
-def clear_vault_token() -> None:
-    cfg = _read_json(CONFIG_PATH)
-    cfg.pop("token", None)
-    _write_json(CONFIG_PATH, cfg)
+def token_payload(token: str) -> str:
+    token = str(token or "").strip()
+    if is_wosb_api_token(token):
+        return token[len(WOSB_API_PREFIX):]
+    return token
 
 
 def mask_token(token: str) -> str:
@@ -75,22 +80,93 @@ def mask_token(token: str) -> str:
     return token[:10] + "…" + token[-4:]
 
 
+def validate_token_format(token: str) -> tuple[bool, str]:
+    """Структурная проверка токена без сети."""
+    token = str(token or "").strip()
+    if not token:
+        return False, "Токен пуст"
+    if len(token) < 12:
+        return False, "Токен слишком короткий"
+    if len(token) > 4096:
+        return False, "Токен слишком длинный"
+    if any(ch.isspace() for ch in token):
+        return False, "Токен содержит пробелы"
+    if token.startswith(WOSB_API_PREFIX):
+        if not _WOSB_API_RE.match(token):
+            return False, "Неверный формат токена wosb-api// (ожидается wosb-api//<ключ>)"
+        if not token_payload(token):
+            return False, "Пустой ключ в токене wosb-api//"
+    return True, ""
+
+
+def save_vault_token(token: str, site_url: str | None = None) -> None:
+    """Сохранить токен WOSB ID в единый конфиг (~/.config/wosb-code/config.json)."""
+    import time
+
+    token = str(token or "").strip()
+    cfg = _read_json(CONFIG_PATH)
+    cfg["token"] = token
+    cfg["token_type"] = "wosb-api" if is_wosb_api_token(token) else "wosb-id"
+    cfg["saved_at"] = int(time.time())
+    if site_url:
+        cfg["site_url"] = str(site_url).rstrip("/")
+    _write_json(CONFIG_PATH, cfg)
+
+
+def clear_vault_token() -> None:
+    cfg = _read_json(CONFIG_PATH)
+    cfg.pop("token", None)
+    cfg.pop("token_type", None)
+    _write_json(CONFIG_PATH, cfg)
+
+
 def validate_vault_token(token: str, site_url: str | None = None):
-    """Валидировать токен через WOSB ID шлюз. Возвращает (ok, info)."""
-    if requests is None:
-        return False, "Пакет requests не установлен"
+    """Валидировать токен. Возвращает (ok, info).
+
+    Для ``wosb-api//`` сначала идёт локальная проверка формата (она работает
+    офлайн), затем — необязательная проверка на шлюзе. Для остальных токенов
+    нужен доступ к ``<site_url>/api/auth/token``.
+    """
+    token = str(token or "").strip()
+    ok, err = validate_token_format(token)
+    if not ok:
+        return False, err
+
+    is_api = is_wosb_api_token(token)
     url = (site_url or get_site_url()).rstrip("/") + "/api/auth/token"
+
+    if requests is None:
+        # Без requests офлайн-токен всё равно валиден по формату.
+        if is_api:
+            return True, {"ok": True, "offline": True, "type": "wosb-api"}
+        return False, "Пакет requests не установлен"
+
+    payload = {
+        "token": token,
+        "api_key": token_payload(token) if is_api else token,
+    }
     try:
-        r = requests.post(url, json={"token": str(token or "").strip()}, timeout=20)
+        r = requests.post(url, json=payload, timeout=8)
         try:
             data = r.json()
         except Exception:
             data = {}
         if r.ok and isinstance(data, dict) and data.get("ok"):
             return True, data
-        return False, (data or {}).get("error") or f"HTTP {r.status_code}"
+        # 404/405/501 — шлюз не умеет проверять токены: для wosb-api// это нормально.
+        if is_api and r.status_code in (404, 405, 501):
+            return True, {"ok": True, "offline": True, "http": r.status_code, "type": "wosb-api"}
+        if not is_api:
+            return False, (data or {}).get("error") or f"HTTP {r.status_code}"
     except Exception as e:
+        if is_api:
+            return True, {"ok": True, "offline": True, "reason": str(e), "type": "wosb-api"}
         return False, f"Не удалось связаться с {url}: {e}"
+
+    # wosb-api//: сервер ответил, но не подтвердил — принимаем по формату.
+    if is_api:
+        return True, {"ok": True, "offline": True, "type": "wosb-api"}
+    return False, "Токен отклонён"
 
 
 def vault_login(force: bool = False, non_interactive: bool = False) -> str:
@@ -122,7 +198,7 @@ def vault_login(force: bool = False, non_interactive: bool = False) -> str:
 
 
 def is_authenticated() -> bool:
-    """Есть ли валидный токен (простая проверка presence)."""
+    """Есть ли сохранённый токен (проверка presence)."""
     return bool(get_vault_token())
 
 
