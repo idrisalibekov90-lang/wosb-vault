@@ -1,4 +1,4 @@
-ext {
+﻿ext {
     minSdkVersion = 23
     compileSdkVersion = 34
     targetSdkVersion = 34
