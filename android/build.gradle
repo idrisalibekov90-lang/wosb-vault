@@ -5,6 +5,7 @@ buildscript {
     repositories {
         google()
         maven { url 'https://googleapis.com' }
+        maven { url 'https://googleapis.com/maven2' }
         mavenCentral()
     }
     dependencies {
@@ -22,6 +23,7 @@ allprojects {
     repositories {
         google()
         maven { url 'https://googleapis.com' }
+        maven { url 'https://googleapis.com/maven2' }
         mavenCentral()
     }
 }
