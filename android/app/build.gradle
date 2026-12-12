@@ -63,3 +63,5 @@ try {
 }
 
 configurations.all { resolutionStrategy { force 'androidx.core:core-splashscreen:1.0.1' } }
+
+dependencies { implementation project(':capacitor-android') }
