@@ -14,6 +14,8 @@ pyinstaller_server.log
 electron_build.log
 apk_build.log
 npm_plugins.log
+*_rebuild.log
+*_final.log
 vault_storage/
 __pycache__/
 *.pyc

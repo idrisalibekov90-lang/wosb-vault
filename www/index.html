@@ -199,10 +199,10 @@
     <div class="mh-logo">W</div>
     <div style="min-width:0;">
       <div class="mh-title">WOSB Vault</div>
-      <div class="mh-sub" id="mobileSub">подключение…</div>
+      <div class="mh-sub" id="mobileSub">облако WOSB AI</div>
     </div>
   </div>
-  <button class="icon-btn" onclick="showQR()" title="QR для телефона">▣</button>
+  <span class="offline-badge ok" title="Единый облачный шлюз">облако</span>
 </header>
 
 <div class="sidebar">
@@ -222,7 +222,7 @@
   <div style="padding: 16px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--border);">
     <div id="authStatus">Вход: <span style="color:var(--muted)">проверка…</span></div>
     <div id="onnxStatus" style="margin-top:4px;">ONNX: <span style="color:var(--muted)">—</span></div>
-    <div id="serverStatus" style="margin-top:4px;">Сервер: <span style="color:var(--muted)">—</span></div>
+    <div id="serverStatus" style="margin-top:4px;">Шлюз: <span style="color:var(--muted)">—</span></div>
   </div>
 </div>
 
@@ -236,28 +236,11 @@
     </span>
   </div>
 
-  <!-- QR-код для телефона -->
-  <div id="qrPanel" class="card hidden">
-    <div class="row" style="justify-content:space-between;">
-      <div class="h1" style="font-size:16px;">QR-код подключения</div>
-      <button class="btn ghost small" onclick="hideQR()">✕ Закрыть</button>
-    </div>
-    <div class="qr-code" style="margin-top:8px;">
-      <div id="qrContainer"></div>
-      <div id="qrUrl" class="status" style="margin-top:8px;"></div>
-      <div style="font-size:11px;color:var(--muted);">
-        Отсканируйте камерой телефона — WOSB Vault откроется в браузере.
-        Телефон и ПК должны быть в одной Wi-Fi сети.
-      </div>
-    </div>
-  </div>
-
   <!-- Страница: Файлы -->
   <div id="page-files" class="page">
     <div class="topbar">
       <div><div class="h1">Файловое хранилище</div></div>
       <div class="row">
-        <button class="btn secondary small" onclick="showQR()">QR для телефона</button>
         <input type="file" id="fileInput" multiple hidden onchange="uploadFiles()">
         <button class="btn small" onclick="document.getElementById('fileInput').click()">Загрузить</button>
       </div>
@@ -269,9 +252,9 @@
     <div id="offlineCacheCard" class="card only-mobile">
       <div class="row" style="justify-content:space-between;align-items:flex-start;">
         <div>
-          <div style="font-weight:700;">Кэш на телефоне <span id="cacheBadge" class="offline-badge">0</span></div>
+          <div style="font-weight:700;">Локальные файлы на устройстве <span id="cacheBadge" class="offline-badge">0</span></div>
           <div style="font-size:11px;color:var(--muted);margin-top:2px;">
-            Открытые документы доступны без сервера ПК.
+            Документы хранятся на устройстве и доступны без интернета.
           </div>
         </div>
         <button class="btn ghost small" onclick="clearOfflineCache()">Очистить</button>
@@ -299,7 +282,7 @@
   <div id="page-chat" class="page hidden">
     <div class="topbar"><div><div class="h1">Чат с документами</div></div></div>
     <div class="status" id="chatMode" style="margin:-4px 0 10px;">
-      Режим: сервер ПК. Если ПК недоступен — прямой запрос через WOSB AI / BYOK.
+      Режим: облако WOSB AI (ai.wosb-chat.us.ci) по токену WOSB ID или BYOK.
     </div>
     <div class="card">
       <label>Документ (путь к файлу в хранилище)</label>
@@ -346,17 +329,18 @@
     <div class="topbar"><div><div class="h1">Настройки</div></div></div>
 
     <div class="card">
-      <label>Адрес сервера WOSB Vault</label>
-      <input type="text" id="apiBaseInput" placeholder="http://127.0.0.1:8788">
+      <label>Облачный шлюз WOSB AI</label>
+      <input type="text" id="apiBaseInput" placeholder="https://ai.wosb-chat.us.ci">
       <div class="row" style="margin-top:8px;">
-        <button class="btn small" onclick="saveApiBase()">Сохранить адрес</button>
+        <button class="btn small" onclick="saveApiBase()">Сохранить шлюз</button>
         <button class="btn ghost small" onclick="resetApiBase()">Сбросить</button>
         <button class="btn ghost small" onclick="checkConnection()">Проверить связь</button>
       </div>
       <div id="apiBaseStatus" class="status"></div>
       <div style="font-size:11px;color:var(--muted);">
-        На ПК по умолчанию: http://127.0.0.1:8788. На телефоне укажите адрес ПК из QR-кода,
-        например http://192.168.1.10:8788.
+        По умолчанию используется единый облачный шлюз
+        <b>https://ai.wosb-chat.us.ci</b>. Локальный IP-адрес ПК и QR-подключение
+        больше не используются — авторизация, чат и API работают напрямую с сайтом.
       </div>
     </div>
 
@@ -369,32 +353,33 @@
       </div>
       <div id="tokenStatus" class="status" style="margin-top:8px;"></div>
       <div style="font-size:11px;color:var(--muted);">
-        Токен хранится в ~/.config/wosb-code/config.json и нужен только для синхронизации.
-        Файлы доступны и без токена (локальный режим).
+        Токен проверяется напрямую через POST https://ai.wosb-chat.us.ci/api/auth/token
+        и сохраняется на устройстве. Он передаётся в заголовке
+        <code>Authorization: Bearer &lt;token&gt;</code> при всех запросах к сайту.
       </div>
     </div>
 
     <div class="card">
-      <label>Оффлайн ONNX-движок (rubert-tiny2)</label>
+      <label>Поиск по локальным документам</label>
       <div class="row" style="margin-top:8px;">
-        <div><div style="font-weight:600;">Семантический поиск</div>
-          <div style="font-size:11px;color:var(--muted);">Поиск по смыслу без интернета</div></div>
+        <div><div style="font-weight:600;">Быстрый локальный поиск</div>
+          <div style="font-size:11px;color:var(--muted);">Файлы не покидают устройство</div></div>
       </div>
       <div id="onnxStatus2" class="status" style="margin-top:8px;"></div>
     </div>
 
     <div class="card">
-      <label>О сервере</label>
+      <label>Хранилище и шлюз</label>
       <div id="serverInfo" class="status" style="font-family: ui-monospace, Menlo, monospace;"></div>
     </div>
   </div>
 
-  <!-- Страница: WOSB ID / подключение к ПК -->
+  <!-- Страница: WOSB ID -->
   <div id="page-identity" class="page hidden">
     <div class="topbar">
       <div>
         <div class="h1">WOSB ID</div>
-        <div class="sub" style="margin:0;">Аккаунт, сервер ПК и прямой режим</div>
+        <div class="sub" style="margin:0;">Аккаунт и облачный шлюз WOSB AI</div>
       </div>
     </div>
 
@@ -414,32 +399,17 @@
       </div>
       <div id="idStatus" class="status"></div>
       <div style="font-size:11px;color:var(--muted);">
-        Токен проверяется через POST https://ai.wosb-chat.us.ci/api/auth/token
-        и сохраняется в @capacitor/preferences (на ПК — в ~/.config/wosb-code/config.json).
+        Токен проверяется напрямую через POST https://ai.wosb-chat.us.ci/api/auth/token
+        с заголовком <code>Authorization: Bearer &lt;token&gt;</code> и сохраняется на устройстве.
       </div>
     </div>
 
     <div class="card">
-      <div style="font-weight:700;">Сервер хранилища ПК</div>
-      <div style="font-size:11px;color:var(--muted);margin-top:2px;">
-        Телефон и ПК должны быть в одной Wi-Fi сети. Адрес показан в QR-коде на ПК.
-      </div>
-      <label style="margin-top:12px;">Адрес сервера</label>
-      <input type="url" id="idPcAddress" placeholder="http://192.168.1.10:8788" inputmode="url">
-      <div class="row" style="margin-top:10px;">
-        <button class="btn" onclick="connectPc()">Подключиться</button>
-        <button class="btn ghost small" onclick="showQR()">Показать QR</button>
-      </div>
-      <div id="idPcStatus" class="status"></div>
-      <div id="idServerInfo" class="status" style="font-family: ui-monospace, Menlo, monospace;"></div>
-    </div>
-
-    <div class="card">
-      <div style="font-weight:700;">Прямой режим</div>
+      <div style="font-weight:700;">Облачный шлюз</div>
       <div style="font-size:12px;color:var(--muted);margin-top:4px;">
-        Если сервер ПК недоступен, чат идёт напрямую через
-        ai.wosb-chat.us.ci/api/v1/chat/completions (токен WOSB ID) или через
-        активный BYOK-провайдер. Документы берутся из кэша телефона.
+        Авторизация, чат с документами (RAG) и API идут напрямую в
+        <b>ai.wosb-chat.us.ci</b> по токену WOSB ID. Документы хранятся локально
+        на устройстве и отправляются в чат только как контекст запроса.
       </div>
       <div class="row" style="margin-top:10px;">
         <button class="btn ghost small" onclick="showPage('providers')">Настроить API-ключи</button>
@@ -450,7 +420,7 @@
 
     <div class="card">
       <div class="row" style="justify-content:space-between;">
-        <div style="font-weight:700;">Кэш документов</div>
+        <div style="font-weight:700;">Локальные документы</div>
         <button class="btn ghost small" onclick="clearOfflineCache()">Очистить</button>
       </div>
       <div id="idCacheInfo" class="status"></div>
@@ -486,10 +456,11 @@
 <script>
 "use strict";
 
-// ==================== Конфигурация API ====================
-const DEFAULT_API_BASE = "http://127.0.0.1:8788";
-const API_STORAGE_KEY = "wosb_api_base";
-let apiBase = DEFAULT_API_BASE;
+// ==================== Конфигурация ====================
+// Единый облачный шлюз. Локальный P2P и адрес ПК больше не используются.
+const CLOUD_GATEWAY = "https://ai.wosb-chat.us.ci";
+const GATEWAY_STORAGE_KEY = "wosb_gateway_url";
+let gateway = CLOUD_GATEWAY;
 let currentPage = "files";
 let currentDir = "";
 let filesList = [];
@@ -501,36 +472,61 @@ function isNativePlatform() {
     && window.Capacitor.isNativePlatform());
 }
 
-function computeApiBase() {
-  const saved = localStorage.getItem(API_STORAGE_KEY);
-  if (saved) return saved.replace(/\/+$/, "");
+function mobileApi() {
+  return window.WOSB_MOBILE || null;
+}
 
-  // Capacitor (Android/iOS) — страница не с нашего сервера, нужен явный адрес ПК.
-  if (isNativePlatform() || location.protocol === "capacitor:" || location.protocol === "file:") {
-    return DEFAULT_API_BASE;
+function isLocalGatewayUrl(raw) {
+  const u = String(raw || "").trim();
+  if (!u) return false;
+  if (/:8788\/?$/i.test(u)) return true;
+  try {
+    const host = new URL(u).hostname.toLowerCase();
+    if (host === "localhost" || host === "127.0.0.1" || host === "0.0.0.0" || host === "::1") return true;
+    if (/^192\.168\./.test(host) || /^10\./.test(host)) return true;
+    if (/^172\.(1[6-9]|2\d|3[01])\./.test(host)) return true;
+  } catch (e) {
+    return false;
   }
-  if (location.protocol === "http:" || location.protocol === "https:") {
-    const host = location.hostname;
-    // Открыто с настоящего LAN-адреса (телефон в браузере) — используем его.
-    if (host && host !== "localhost" && host !== "127.0.0.1") return location.origin;
-    // ПК / Electron: http://127.0.0.1:8788
-    if (host === "127.0.0.1" || host === "localhost") {
-      return location.protocol + "//" + host + (location.port ? ":" + location.port : "");
-    }
-  }
-  return DEFAULT_API_BASE;
+  return false;
+}
+
+function normalizeGateway(raw) {
+  let u = String(raw || "").trim().replace(/\/+$/, "");
+  if (!u) return CLOUD_GATEWAY;
+  if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+  if (isLocalGatewayUrl(u)) return CLOUD_GATEWAY;
+  return u.replace(/\/+$/, "");
+}
+
+function computeGateway() {
+  let saved = null;
+  try { saved = localStorage.getItem(GATEWAY_STORAGE_KEY); } catch (e) {}
+  return normalizeGateway(saved || CLOUD_GATEWAY);
 }
 
 function apiUrl(path) {
-  return apiBase.replace(/\/+$/, "") + path;
+  return gateway.replace(/\/+$/, "") + path;
 }
 
-function encodePath(p) {
-  return String(p).split("/").map(encodeURIComponent).join("/");
+/** Локальное файловое хранилище: ПК-диск (same origin) либо пусто (память устройства). */
+function localBackendBase() {
+  const m = mobileApi();
+  if (m && m.getLocalBackendBase) return m.getLocalBackendBase();
+  if (isNativePlatform()) return "";
+  if (location.protocol === "http:" || location.protocol === "https:") {
+    return location.origin.replace(/\/+$/, "");
+  }
+  return "";
 }
 
-async function apiJson(path, options) {
-  const r = await fetch(apiUrl(path), options);
+function localUrl(path) {
+  const base = localBackendBase();
+  return base ? base + path : path;
+}
+
+async function localJson(path, options) {
+  const r = await fetch(localUrl(path), options);
   let data = {};
   const ct = r.headers.get("content-type") || "";
   if (ct.includes("application/json")) {
@@ -539,6 +535,10 @@ async function apiJson(path, options) {
   if (!r.ok && !data.error) data.error = "HTTP " + r.status;
   if (data.ok === undefined) data.ok = r.ok;
   return data;
+}
+
+function encodePath(p) {
+  return String(p).split("/").map(encodeURIComponent).join("/");
 }
 
 // ==================== Навигация ====================
@@ -597,9 +597,7 @@ function extOf(name) {
 function looksLikeText(name) {
   const e = extOf(name);
   if (!e) return false;
-  if (TEXT_EXTS.includes(e)) return true;
-  // Неизвестные расширения не тянем как текст — предложим скачать.
-  return false;
+  return TEXT_EXTS.includes(e);
 }
 
 function setStatus(id, text, kind) {
@@ -616,35 +614,38 @@ async function loadFiles(dir) {
   el.innerHTML = '<div class="file-item"><div class="file-icon">⏳</div><div class="file-info">Загрузка…</div></div>';
   renderBreadcrumb();
 
+  const m = mobileApi();
+  if (!m) {
+    el.innerHTML = "";
+    setStatus("filesStatus", "Локальное хранилище недоступно", "err");
+    return;
+  }
+
   try {
-    const d = await apiJson("/api/files?dir=" + encodeURIComponent(currentDir));
-    if (!d.ok) {
+    const d = await m.listFiles(currentDir);
+    if (!d || !d.ok) {
       el.innerHTML = "";
-      setStatus("filesStatus", "Ошибка: " + (d.error || "не удалось получить список"), "err");
+      setStatus("filesStatus", "Ошибка: " + ((d && d.error) || "не удалось получить список"), "err");
       return;
     }
     filesList = Array.isArray(d.items) ? d.items : [];
     currentDir = d.dir || "";
     renderFiles(filesList);
     renderBreadcrumb();
-    setStatus("filesStatus", filesList.length + " элемент(ов) · " + apiBase, "ok");
-    setMobileSub("ПК: " + apiBase.replace(/^https?:\/\//, ""), "ok");
+    setStatus("filesStatus", filesList.length + " элемент(ов) · локальное хранилище", "ok");
+    setMobileSub(isNativePlatform() ? "файлы на устройстве" : "файлы на диске ПК", "ok");
     fillDatalist();
     renderOfflineCache();
   } catch (e) {
     el.innerHTML = "";
-    setStatus("filesStatus", "Сервер " + apiBase + " недоступен — показан кэш телефона.", "warn");
-    setMobileSub("офлайн · кэш телефона", "warn");
+    setStatus("filesStatus", "Не удалось открыть локальное хранилище: " + e.message, "err");
+    setMobileSub("локальное хранилище", "warn");
     renderCachedFiles();
     renderOfflineCache();
   }
 }
 
-// ==================== Оффлайн-кэш (мобильный слой) ====================
-function mobileApi() {
-  return window.WOSB_MOBILE || null;
-}
-
+// ==================== Локальное хранилище (мобильный слой) ====================
 function setMobileSub(text, kind) {
   const el = document.getElementById("mobileSub");
   if (!el) return;
@@ -657,7 +658,7 @@ function renderCachedFiles() {
   el.innerHTML = "";
   const items = mobileApi() ? mobileApi().listCached() : [];
   if (!items.length) {
-    el.innerHTML = '<div style="padding:16px;color:var(--muted);text-align:center;">Сервер недоступен, кэш пуст. Подключитесь к Wi-Fi ПК во вкладке «WOSB ID».</div>';
+    el.innerHTML = '<div style="padding:16px;color:var(--muted);text-align:center;">Локальное хранилище пусто. Загрузите файлы кнопкой «Загрузить».</div>';
     return;
   }
   items.forEach((item) => {
@@ -667,19 +668,11 @@ function renderCachedFiles() {
       '<div class="file-name"></div><div class="file-meta"></div></div>';
     row.querySelector(".file-name").textContent = item.name;
     row.querySelector(".file-meta").textContent =
-      "кэш · " + formatSize(item.size) + " · " + formatDate(item.ts / 1000);
-    row.onclick = () => showPreview(item.name, item.content, item.path, !!item.truncated);
+      "локально · " + formatSize(item.size) + " · " + formatDate(item.mtime);
+    row.onclick = () => showPreview(item.name, item.text || item.content || "", item.path, !!item.truncated);
     el.appendChild(row);
   });
-  const list = document.getElementById("fileDatalist");
-  if (list) {
-    list.innerHTML = "";
-    items.forEach((item) => {
-      const o = document.createElement("option");
-      o.value = item.path;
-      list.appendChild(o);
-    });
-  }
+  fillDatalist();
 }
 
 function renderOfflineCache() {
@@ -692,7 +685,7 @@ function renderOfflineCache() {
   if (list) {
     list.innerHTML = "";
     if (!items.length) {
-      list.innerHTML = '<div style="padding:14px;color:var(--muted);text-align:center;font-size:12px;">Пока пусто — откройте текстовый файл, и он сохранится на телефоне.</div>';
+      list.innerHTML = '<div style="padding:14px;color:var(--muted);text-align:center;font-size:12px;">Пока пусто — загрузите или откройте документ, и он сохранится на устройстве.</div>';
     } else {
       items.slice(0, 12).forEach((item) => {
         const row = document.createElement("div");
@@ -707,12 +700,12 @@ function renderOfflineCache() {
         name.textContent = item.name;
         const meta = document.createElement("div");
         meta.className = "file-meta";
-        meta.textContent = formatSize(item.size) + " · " + formatDate(item.ts / 1000);
+        meta.textContent = formatSize(item.size) + " · " + formatDate(item.mtime);
         info.appendChild(name);
         info.appendChild(meta);
         const del = document.createElement("button");
         del.className = "icon-btn";
-        del.title = "Убрать из кэша";
+        del.title = "Удалить с устройства";
         del.textContent = "✕";
         del.onclick = (e) => {
           e.stopPropagation();
@@ -722,7 +715,7 @@ function renderOfflineCache() {
         row.appendChild(icon);
         row.appendChild(info);
         row.appendChild(del);
-        row.onclick = () => showPreview(item.name, item.content, item.path, !!item.truncated);
+        row.onclick = () => showPreview(item.name, item.text || item.content || "", item.path, !!item.truncated);
         list.appendChild(row);
       });
     }
@@ -730,11 +723,11 @@ function renderOfflineCache() {
 
   const idList = document.getElementById("idCacheList");
   const idInfo = document.getElementById("idCacheInfo");
-  if (idInfo) idInfo.textContent = items.length + " документ(ов) · " + formatSize(total) + " в кэше устройства";
+  if (idInfo) idInfo.textContent = items.length + " документ(ов) · " + formatSize(total) + " на устройстве";
   if (idList) {
     idList.innerHTML = "";
     if (!items.length) {
-      idList.innerHTML = '<div style="padding:14px;color:var(--muted);text-align:center;font-size:12px;">Кэш пуст.</div>';
+      idList.innerHTML = '<div style="padding:14px;color:var(--muted);text-align:center;font-size:12px;">Локальное хранилище пусто.</div>';
     } else {
       items.slice(0, 20).forEach((item) => {
         const row = document.createElement("div");
@@ -750,7 +743,7 @@ function renderOfflineCache() {
         info.appendChild(name);
         info.appendChild(meta);
         row.appendChild(info);
-        row.onclick = () => showPreview(item.name, item.content, item.path, !!item.truncated);
+        row.onclick = () => showPreview(item.name, item.text || item.content || "", item.path, !!item.truncated);
         idList.appendChild(row);
       });
     }
@@ -759,7 +752,7 @@ function renderOfflineCache() {
 
 function clearOfflineCache() {
   if (!mobileApi()) return;
-  if (!confirm("Очистить кэш документов на этом устройстве?")) return;
+  if (!confirm("Удалить локальные документы с этого устройства?")) return;
   mobileApi().clearCache();
   renderOfflineCache();
   if (currentPage === "files") loadFiles(currentDir);
@@ -858,8 +851,15 @@ function renderFiles(items) {
 function fillDatalist() {
   const list = document.getElementById("fileDatalist");
   if (!list) return;
+  const m = mobileApi();
+  const items = m ? m.listCached().map((e) => ({ path: e.path, is_dir: false })) : [];
+  const merged = filesList.filter((i) => !i.is_dir).concat(items);
+  const seen = {};
   list.innerHTML = "";
-  filesList.filter((i) => !i.is_dir).slice(0, 200).forEach((i) => {
+  merged.forEach((i) => {
+    if (!i.path || seen[i.path]) return;
+    seen[i.path] = true;
+    if (Object.keys(seen).length > 200) return;
     const o = document.createElement("option");
     o.value = i.path;
     list.appendChild(o);
@@ -870,38 +870,30 @@ async function uploadFiles() {
   const input = document.getElementById("fileInput");
   const files = input.files;
   if (!files || !files.length) return;
+  const m = mobileApi();
+  if (!m) return;
 
-  const total = files.length;
-  let done = 0;
-  for (let i = 0; i < total; i++) {
-    const fd = new FormData();
-    fd.append("file", files[i]);
-    setStatus("filesStatus", "Загрузка " + (i + 1) + "/" + total + "…");
-    try {
-      const r = await fetch(apiUrl("/api/files/upload?dir=" + encodeURIComponent(currentDir)),
-        { method: "POST", body: fd });
-      if (!r.ok) {
-        const d = await r.json().catch(() => ({}));
-        throw new Error(d.error || ("HTTP " + r.status));
-      }
-      done++;
-    } catch (e) {
-      setStatus("filesStatus", "Ошибка загрузки " + files[i].name + ": " + e.message, "err");
-      input.value = "";
+  setStatus("filesStatus", "Сохранение на устройство…");
+  try {
+    const res = await m.uploadFiles(files, currentDir);
+    input.value = "";
+    if (!res.ok) {
+      setStatus("filesStatus", "Ошибка: " + res.error, "err");
       loadFiles(currentDir);
       return;
     }
+    setStatus("filesStatus", "Сохранено файлов: " + res.uploaded, "ok");
+    loadFiles(currentDir);
+  } catch (e) {
+    input.value = "";
+    setStatus("filesStatus", "Ошибка сохранения: " + e.message, "err");
   }
-  input.value = "";
-  setStatus("filesStatus", "Загружено " + done + " файл(ов)", "ok");
-  loadFiles(currentDir);
 }
 
 async function removeFile(item) {
   if (!confirm("Удалить «" + item.name + "»?")) return;
   try {
-    const r = await fetch(apiUrl("/api/files/" + encodePath(item.path)), { method: "DELETE" });
-    if (!r.ok) throw new Error("HTTP " + r.status);
+    await mobileApi().deleteFile(item.path);
     loadFiles(currentDir);
   } catch (e) {
     alert("Не удалось удалить: " + e.message);
@@ -915,7 +907,7 @@ function showPreview(name, content, path, truncated) {
   document.getElementById("previewBody").textContent = content || "";
   const note = document.getElementById("previewNote");
   if (truncated) {
-    note.textContent = "Показаны первые 4 МБ файла. Полную версию можно скачать.";
+    note.textContent = "Показаны первые 512 КБ текста. Полную версию можно скачать.";
     note.classList.remove("hidden");
   } else {
     note.textContent = "";
@@ -938,37 +930,20 @@ function downloadPreview() {
 
 async function openFile(path) {
   if (!looksLikeText(path)) {
-    // Бинарник — скачиваем через Blob, страница не уходит на сырые байты/JSON.
     return downloadFile(path);
   }
   try {
-    const r = await fetch(apiUrl("/api/files/" + encodePath(path)));
-    if (!r.ok) {
-      let msg = "HTTP " + r.status;
-      try { const d = await r.json(); msg = d.error || msg; } catch (e) {}
-      throw new Error(msg);
-    }
-    const ct = r.headers.get("content-type") || "";
-    if (!ct.includes("application/json")) {
-      // Сервер отдал файл (например, бинарник с необычным расширением).
-      return saveBlob(await r.blob(), path.split("/").pop());
-    }
-    const d = await r.json();
-    if (!d.ok) throw new Error(d.error || "не удалось прочитать файл");
-    if (d.is_dir) { loadFiles(d.path); return; }
-    if (d.is_text === false) { return downloadFile(path); }
+    const d = await mobileApi().readFile(path);
+    if (d.binary) return downloadFile(path);
+    if (d.is_text === false && d.blob) return saveBlob(d.blob, String(path).split("/").pop());
     const name = d.name || path.split("/").pop();
     showPreview(name, d.content || "", path, !!d.truncated);
-    if (window.WOSB_MOBILE) {
-      window.WOSB_MOBILE.cacheFile(path, name, d.content || "", !!d.truncated);
-      renderOfflineCache();
-    }
+    renderOfflineCache();
   } catch (e) {
-    // Офлайн: если текст уже в кэше телефона — открываем его.
     const cached = window.WOSB_MOBILE ? window.WOSB_MOBILE.getCached(path) : null;
-    if (cached && cached.content) {
-      showPreview(cached.name, cached.content, path, !!cached.truncated);
-      setStatus("filesStatus", "Офлайн-режим: документ открыт из кэша телефона.", "warn");
+    if (cached && (cached.text || cached.content)) {
+      showPreview(cached.name, cached.text || cached.content, path, !!cached.truncated);
+      setStatus("filesStatus", "Документ открыт из локального хранилища.", "warn");
       return;
     }
     alert("Не удалось открыть файл: " + e.message);
@@ -977,9 +952,8 @@ async function openFile(path) {
 
 async function downloadFile(path) {
   try {
-    const r = await fetch(apiUrl("/api/files/" + encodePath(path) + "?download=1"));
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    await saveBlob(await r.blob(), path.split("/").pop());
+    const blob = await mobileApi().downloadBlob(path);
+    await saveBlob(blob, path.split("/").pop());
   } catch (e) {
     alert("Не удалось скачать файл: " + e.message);
   }
@@ -1022,25 +996,21 @@ async function runSearch() {
     setStatus("searchStatus", "Введите запрос.", "warn");
     return;
   }
-  setStatus("searchStatus", "Поиск…");
-  box.innerHTML = '<div class="file-item"><div class="file-icon"><span class="spinner"></span></div><div class="file-info">Идёт семантический поиск…</div></div>';
+  setStatus("searchStatus", "Локальный поиск…");
+  box.innerHTML = '<div class="file-item"><div class="file-icon"><span class="spinner"></span></div><div class="file-info">Идёт поиск по локальным документам…</div></div>';
 
   try {
-    const d = await apiJson("/api/search", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query: query })
-    });
-    if (!d.ok) {
+    const d = await mobileApi().searchFiles(query);
+    if (!d || !d.ok) {
       box.innerHTML = "";
-      setStatus("searchStatus", "Ошибка: " + d.error, "err");
+      setStatus("searchStatus", "Ошибка: " + ((d && d.error) || "поиск недоступен"), "err");
       return;
     }
     renderSearchResults(d.results || [], d.query || query);
-    setStatus("searchStatus", (d.results || []).length + " результат(ов)", "ok");
+    setStatus("searchStatus", (d.results || []).length + " результат(ов) · локально", "ok");
   } catch (e) {
     box.innerHTML = "";
-    setStatus("searchStatus", "Ошибка соединения с сервером", "err");
+    setStatus("searchStatus", "Ошибка локального поиска: " + e.message, "err");
   }
 }
 
@@ -1104,61 +1074,25 @@ async function sendMessage() {
   const thinking = addChatMessage("assistant", "Думаю…");
 
   try {
-    // Мобильный слой: ПК → прямой BYOK → WOSB AI (вне домашней сети).
-    if (window.WOSB_MOBILE && window.WOSB_MOBILE.askAssistant) {
-      const res = await window.WOSB_MOBILE.askAssistant(text, docPath);
+    const m = mobileApi();
+    if (!m || !m.askAssistant) {
       thinking.remove();
-      if (res.ok) {
-        addChatMessage("assistant", res.text || "(пустой ответ)");
-        if (res.source === "direct" || res.source === "wosb") {
-          setStatus("chatMode", res.note || "Прямой режим", "warn");
-        } else {
-          setStatus("chatMode", "Режим: сервер ПК", "ok");
-        }
-        if (res.source === "pc" && !docPath) {
-          window.WOSB_MOBILE.pushChat("user", text);
-          window.WOSB_MOBILE.pushChat("assistant", res.text || "");
-        }
-      } else {
-        addChatMessage("assistant", res.text || "Ошибка: не удалось получить ответ");
-        if (res.pcReachable) {
-          setStatus("chatMode", "ПК доступен, но LLM не настроен: " + (res.pcError || "нет провайдера"), "warn");
-        } else {
-          setStatus("chatMode", "Нет соединения с ПК", "err");
-        }
-      }
+      addChatMessage("assistant", "Ошибка: клиентский слой не загружен");
       return;
     }
-
-    let d;
-    if (docPath) {
-      d = await apiJson("/api/llm/ask-document", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: text, path: docPath })
-      });
-      thinking.remove();
-      if (d.ok) {
-        addChatMessage("assistant", d.answer || "(пустой ответ)");
-      } else {
-        addChatMessage("assistant", "Ошибка: " + (d.error || "неизвестно"));
-      }
+    const res = await m.askAssistant(text, docPath);
+    thinking.remove();
+    if (res.ok) {
+      addChatMessage("assistant", res.text || "(пустой ответ)");
+      setStatus("chatMode", res.note || "Режим: облако WOSB AI", "ok");
     } else {
-      d = await apiJson("/api/llm/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: [{ role: "user", content: text }], temperature: 0.7 })
-      });
-      thinking.remove();
-      if (d.ok) {
-        addChatMessage("assistant", d.response || "(пустой ответ)");
-      } else {
-        addChatMessage("assistant", "Ошибка: " + (d.error || "неизвестно"));
-      }
+      addChatMessage("assistant", res.text || "Ошибка: не удалось получить ответ");
+      setStatus("chatMode", res.text || "Облачный шлюз не ответил", "err");
     }
   } catch (e) {
     thinking.remove();
     addChatMessage("assistant", "Ошибка соединения: " + e.message);
+    setStatus("chatMode", "Нет связи с облачным шлюзом", "err");
   }
 }
 
@@ -1167,19 +1101,19 @@ function updateChatMode() {
   if (!el) return;
   const m = mobileApi();
   if (!m) {
-    el.textContent = "Режим: сервер ПК";
+    el.textContent = "Режим: облако WOSB AI (" + gateway.replace(/^https?:\/\//, "") + ")";
     return;
   }
   const provider = m.activeLocalProvider();
   const token = localStorage.getItem(m.keys.token);
   if (token && provider) {
-    el.textContent = "Прямой режим готов: " + (provider.name || provider.key) + " + WOSB ID (при недоступности ПК).";
+    el.textContent = "Готово: облако WOSB AI + BYOK (" + (provider.name || provider.key) + ").";
   } else if (token) {
-    el.textContent = "Прямой режим готов: WOSB AI по токену WOSB ID (при недоступности ПК).";
+    el.textContent = "Готово: облако WOSB AI — " + gateway.replace(/^https?:\/\//, "") + ".";
   } else if (provider) {
-    el.textContent = "Прямой режим готов: " + (provider.name || provider.key) + " (при недоступности ПК).";
+    el.textContent = "Готово: BYOK (" + (provider.name || provider.key) + ").";
   } else {
-    el.textContent = "Режим: сервер ПК. Для работы вне Wi-Fi добавьте токен WOSB ID или API-ключ.";
+    el.textContent = "Добавьте токен WOSB ID или API-ключ (BYOK) для чата.";
   }
 }
 
@@ -1204,7 +1138,7 @@ function maskKey(key) {
   return key.slice(0, 6) + "…" + key.slice(-4);
 }
 
-function providerRow(key, p, isActive, isLocal) {
+function providerRow(key, p, isActive) {
   const row = document.createElement("div");
   row.className = "file-item";
 
@@ -1216,7 +1150,7 @@ function providerRow(key, p, isActive, isLocal) {
   const meta = document.createElement("div");
   meta.className = "file-meta";
   meta.textContent = key + " · " + (p.base_url || "") + " · " + (p.model || "") +
-    " · ключ: " + maskKey(p.api_key) + (isLocal ? " · на телефоне" : "");
+    " · ключ: " + maskKey(p.api_key) + " · на устройстве";
   info.appendChild(name);
   info.appendChild(meta);
 
@@ -1253,42 +1187,17 @@ async function loadProviders() {
   });
 
   list.innerHTML = "";
-  let providers = {};
-  let activeKey = "";
-  let serverOk = false;
-  try {
-    const d = await apiJson("/api/llm/providers");
-    if (d.ok) {
-      providers = d.providers || {};
-      activeKey = d.active || "";
-      serverOk = true;
-    }
-  } catch (e) {}
-
   const m = mobileApi();
   const local = m ? m.localProviders() : [];
-  const serverKeys = Object.keys(providers);
-  const localOnly = local.filter((p) => !serverKeys.includes(p.key));
 
-  if (!serverKeys.length && !localOnly.length) {
-    list.innerHTML = serverOk
-      ? '<div class="card" style="color:var(--muted);font-size:13px;">Провайдеры пока не добавлены. Заполните форму выше — ключ хранится локально (BYOK).</div>'
-      : '<div class="card" style="color:var(--muted);font-size:13px;">Сервер ПК недоступен. Добавьте API-ключ — он сохранится на телефоне и будет работать в прямом режиме.</div>';
+  if (!local.length) {
+    list.innerHTML = '<div class="card" style="color:var(--muted);font-size:13px;">Провайдеры пока не добавлены. Заполните форму выше — ключ хранится только на этом устройстве (BYOK).</div>';
     return;
   }
 
-  serverKeys.forEach((key) => {
-    const p = providers[key] || {};
-    list.appendChild(providerRow(key, p, !!p.active || activeKey === key, false));
+  local.forEach((p) => {
+    list.appendChild(providerRow(p.key, p, !!p.active));
   });
-  localOnly.forEach((p) => {
-    list.appendChild(providerRow(p.key, p, !!p.active, true));
-  });
-
-  if (!serverOk) {
-    list.insertAdjacentHTML("afterbegin",
-      '<div class="status warn" style="padding:6px 2px;">Сервер ПК недоступен — показаны ключи, сохранённые на телефоне.</div>');
-  }
 }
 
 function applyPreset() {
@@ -1315,47 +1224,21 @@ async function saveProvider() {
   }
 
   const entry = { key: key, name: name || key, base_url: base_url, model: model, api_key: api_key, active: active };
-  let serverOk = false;
-  let serverError = "";
-  try {
-    const d = await apiJson("/api/llm/providers", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(entry)
-    });
-    if (d.ok) serverOk = true;
-    else serverError = d.error || "";
-  } catch (e) {
-    serverError = e.message;
-  }
-
-  // Всегда держим локальную копию — она нужна для прямого режима на телефоне.
   if (window.WOSB_MOBILE) window.WOSB_MOBILE.saveLocalProvider(entry);
-
   document.getElementById("provKey").value = "";
-  if (serverOk) {
-    setStatus("provStatus", "Провайдер сохранён на ПК и телефоне: " + key, "ok");
-  } else {
-    setStatus("provStatus", "ПК недоступен (" + serverError + ") — ключ сохранён на телефоне для прямого режима: " + key, "warn");
-  }
+  setStatus("provStatus", "Провайдер сохранён на устройстве: " + key, "ok");
   loadProviders();
   updateChatMode();
 }
 
 async function removeProvider(key) {
   if (!confirm("Удалить провайдера " + key + "?")) return;
-  try {
-    await fetch(apiUrl("/api/llm/providers/" + encodeURIComponent(key)), { method: "DELETE" });
-  } catch (e) {}
   if (window.WOSB_MOBILE) window.WOSB_MOBILE.removeLocalProvider(key);
   loadProviders();
   updateChatMode();
 }
 
 async function setActiveProvider(key) {
-  try {
-    await fetch(apiUrl("/api/llm/providers/" + encodeURIComponent(key) + "/active"), { method: "POST" });
-  } catch (e) {}
   if (window.WOSB_MOBILE) window.WOSB_MOBILE.setLocalActive(key);
   loadProviders();
   updateChatMode();
@@ -1363,80 +1246,85 @@ async function setActiveProvider(key) {
 
 // ==================== Авторизация ====================
 async function loadAuth() {
-  try {
-    const d = await apiJson("/api/auth/status");
-    const el = document.getElementById("authStatus");
-    if (d.local_mode) {
-      el.innerHTML = 'Вход: <span style="color:var(--ok)">локальный режим</span>';
-      setMobileSub("ПК: " + apiBase.replace(/^https?:\/\//, "") + " · локальный режим", "ok");
-    } else if (d.authenticated) {
-      el.innerHTML = 'Вход: <span style="color:var(--ok)">OK</span>' + (d.token ? " " + d.token : "");
-      setMobileSub("ПК: " + apiBase.replace(/^https?:\/\//, "") + " · вход выполнен", "ok");
-    } else {
-      el.innerHTML = 'Вход: <span style="color:var(--muted)">не выполнен</span>';
-      setMobileSub("ПК: " + apiBase.replace(/^https?:\/\//, ""), "");
-    }
-  } catch (e) {
-    document.getElementById("authStatus").innerHTML = 'Вход: <span style="color:var(--err)">нет связи</span>';
-    setMobileSub("офлайн · кэш телефона", "warn");
+  const m = mobileApi();
+  const el = document.getElementById("authStatus");
+  if (!el) return;
+  if (!m) {
+    el.innerHTML = 'Вход: <span style="color:var(--muted)">клиент не загружен</span>';
+    return;
+  }
+  const token = await m.getToken();
+  if (token) {
+    const acc = m.getAccount() || {};
+    const name = acc.username || acc.name || "WOSB ID";
+    el.innerHTML = 'Вход: <span style="color:var(--ok)">' + name + "</span>";
+    setMobileSub("WOSB ID: " + name, "ok");
+  } else {
+    el.innerHTML = 'Вход: <span style="color:var(--muted)">не выполнен</span>';
+    setMobileSub("облако WOSB AI", "");
   }
 }
+
+/** Токен уже проверен облаком; на ПК дополнительно сохраняем его в конфиг. */
+async function syncTokenToLocal(token) {
+  const base = localBackendBase();
+  if (!base) return false;
+  try {
+    const r = await fetch(base + "/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify({ token: token }),
+    });
+    return r.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
 async function saveToken() {
-  const token = document.getElementById("vaultToken").value.trim();
+  const input = document.getElementById("vaultToken");
+  const token = input.value.trim();
   if (!token) {
     setStatus("tokenStatus", "Укажите токен.", "err");
     return;
   }
-  setStatus("tokenStatus", "Проверка токена…");
-  try {
-    const d = await apiJson("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token: token })
-    });
-    if (!d.ok) {
-      setStatus("tokenStatus", "Ошибка: " + d.error, "err");
-      return;
-    }
-    setStatus("tokenStatus", "Токен сохранён: " + d.token, "ok");
-    document.getElementById("vaultToken").value = "";
-    if (window.WOSB_MOBILE) await window.WOSB_MOBILE.setToken(token, { username: d.username || "", tier: d.tier || "", site: window.WOSB_MOBILE.site });
-    loadAuth();
-    loadIdentity();
-    updateChatMode();
-    loadFiles(currentDir);
-  } catch (e) {
-    setStatus("tokenStatus", "Ошибка соединения: " + e.message, "err");
+  const m = mobileApi();
+  if (!m) {
+    setStatus("tokenStatus", "Клиентский слой недоступен.", "err");
+    return;
   }
-}
-
-async function clearToken() {
-  try {
-    await fetch(apiUrl("/api/auth/logout"), { method: "POST" });
-  } catch (e) {}
-  if (window.WOSB_MOBILE) await window.WOSB_MOBILE.wosbIdLogout();
-  document.getElementById("vaultToken").value = "";
-  setStatus("tokenStatus", "Токен удалён (ПК и телефон).", "");
+  setStatus("tokenStatus", "Проверка на ai.wosb-chat.us.ci…");
+  const res = await m.wosbIdLogin(token);
+  if (!res.ok) {
+    setStatus("tokenStatus", "Ошибка: " + res.error, "err");
+    return;
+  }
+  await m.prefSet(m.keys.token, token);
+  input.value = "";
+  setStatus("tokenStatus", "Токен принят и сохранён на устройстве.", "ok");
+  await syncTokenToLocal(token);
   loadAuth();
   loadIdentity();
   updateChatMode();
   loadFiles(currentDir);
 }
 
-// ==================== WOSB ID / подключение к ПК ====================
-async function syncTokenToPc(token) {
-  try {
-    const d = await apiJson("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token: token })
-    });
-    return !!d.ok;
-  } catch (e) {
-    return false;
+async function clearToken() {
+  const m = mobileApi();
+  if (m) await m.wosbIdLogout();
+  const base = localBackendBase();
+  if (base) {
+    try { await fetch(base + "/api/auth/logout", { method: "POST" }); } catch (e) {}
   }
+  document.getElementById("vaultToken").value = "";
+  setStatus("tokenStatus", "Токен удалён с устройства.", "");
+  loadAuth();
+  loadIdentity();
+  updateChatMode();
+  loadFiles(currentDir);
 }
 
+// ==================== WOSB ID ====================
 async function wosbIdLoginUI() {
   const input = document.getElementById("idToken");
   const token = (input.value || "").trim();
@@ -1446,7 +1334,7 @@ async function wosbIdLoginUI() {
   }
   const m = mobileApi();
   if (!m) {
-    setStatus("idStatus", "Мобильный слой недоступен.", "err");
+    setStatus("idStatus", "Клиентский слой недоступен.", "err");
     return;
   }
   setStatus("idStatus", "Проверка токена на ai.wosb-chat.us.ci…");
@@ -1460,10 +1348,10 @@ async function wosbIdLoginUI() {
   const account = res.account || {};
   const offline = !!account.offline;
   setStatus("idStatus", offline
-    ? "Токен принят офлайн: формат wosb-api// корректен, прямой режим доступен."
+    ? "Токен принят офлайн: формат wosb-api// корректен."
     : "Вход выполнен: " + (account.username || account.name || "WOSB ID") +
       (account.tier != null ? " · уровень " + account.tier : ""), "ok");
-  await syncTokenToPc(token);
+  await syncTokenToLocal(token);
   loadIdentity();
   loadAuth();
   updateChatMode();
@@ -1474,8 +1362,8 @@ async function wosbIdLogoutUI() {
   if (!m) return;
   if (!confirm("Выйти из WOSB ID на этом устройстве?")) return;
   await m.wosbIdLogout();
-  setStatus("idStatus", "Токен WOSB ID удалён с телефона.", "");
-  setTokenStatusSafe("Токен удалён (телефон).");
+  setStatus("idStatus", "Токен WOSB ID удалён с устройства.", "");
+  setTokenStatusSafe("Токен удалён.");
   loadIdentity();
   updateChatMode();
 }
@@ -1488,15 +1376,10 @@ function loadIdentity() {
   const m = mobileApi();
   const accountEl = document.getElementById("idAccount");
   const badge = document.getElementById("idBadge");
-  const pcInput = document.getElementById("idPcAddress");
   if (!accountEl) return;
 
-  if (pcInput && (!pcInput.value || pcInput.value === "http://127.0.0.1:8788")) {
-    pcInput.value = apiBase;
-  }
-
   if (!m) {
-    accountEl.textContent = "Мобильный слой не загружен";
+    accountEl.textContent = "Клиентский слой не загружен";
     return;
   }
 
@@ -1516,138 +1399,112 @@ function loadIdentity() {
 
   const provider = m.activeLocalProvider();
   const direct = [];
-  if (token) direct.push("WOSB AI (токен WOSB ID)");
+  if (token) direct.push("облако WOSB AI (" + gateway.replace(/^https?:\/\//, "") + ")");
   if (provider) direct.push((provider.name || provider.key) + " (BYOK)");
   setStatus("idDirectInfo",
     direct.length
-      ? "Прямой режим готов: " + direct.join(", ") + ". Кэш документов: " + m.listCached().length + "."
-      : "Прямой режим не настроен: добавьте токен WOSB ID или API-ключ.",
+      ? "Активно: " + direct.join(", ") + ". Локальных документов: " + m.listCached().length + "."
+      : "Добавьте токен WOSB ID или API-ключ для чата.",
     direct.length ? "ok" : "warn");
 
   renderOfflineCache();
 }
 
-async function connectPc() {
-  const input = document.getElementById("idPcAddress");
-  let val = (input.value || "").trim().replace(/\/+$/, "");
-  if (val && !/^https?:\/\//i.test(val)) val = "http://" + val;
-  if (val && !/:\d+$/.test(val)) val += ":8788";
-  if (!/^https?:\/\/.+/i.test(val)) {
-    setStatus("idPcStatus", "Введите IP-адрес ПК, например 192.168.1.10", "err");
-    return;
-  }
-  setStatus("idPcStatus", "Проверка " + val + "…");
-  try {
-    const r = await fetch(val + "/api/health", { cache: "no-store" });
-    const d = await r.json();
-    if (!d.ok) throw new Error("сервер не подтвердил статус");
-    apiBase = val;
-    localStorage.setItem(API_STORAGE_KEY, val);
-    if (mobileApi()) await mobileApi().prefSet(mobileApi().keys.apiBase, val);
-    input.value = val;
-    document.getElementById("apiBaseInput").value = val;
-    setStatus("idPcStatus", "Подключено: " + d.app + " v" + d.version, "ok");
-    setMobileSub("ПК: " + val.replace(/^https?:\/\//, ""), "ok");
-    try {
-      const info = await apiJson("/api/info");
-      if (info.ok) {
-        document.getElementById("idServerInfo").textContent =
-          "LAN: " + info.url_lan + "\nХранилище: " + info.vault_dir;
-      }
-    } catch (e) {}
-    // Токен, сохранённый на телефоне, сразу переносим на ПК.
-    const token = mobileApi() ? localStorage.getItem(mobileApi().keys.token) : "";
-    if (token) syncTokenToPc(token);
-    refreshAll();
-    loadIdentity();
-  } catch (e) {
-    setStatus("idPcStatus",
-      "ПК недоступен по адресу " + val + ". Проверьте Wi-Fi и что сервер запущен. (" + e.message + ")",
-      "err");
-    setMobileSub("офлайн · кэш телефона", "warn");
-  }
-}
-
 // ==================== Настройки ====================
 async function loadSettings() {
-  document.getElementById("apiBaseInput").value = apiBase;
+  const input = document.getElementById("apiBaseInput");
+  if (input) input.value = gateway;
 
-  try {
-    const d = await apiJson("/api/onnx/status");
-    const ready = !!d.ready;
-    const available = !!d.available;
-    const label = ready ? "готово" : (available ? "доступен (ленивая загрузка)" : "нет пакетов");
-    document.getElementById("onnxStatus").textContent = "ONNX: " + label;
-    document.getElementById("onnxStatus").className = "status " + (ready ? "ok" : (available ? "" : "warn"));
-    document.getElementById("onnxStatus2").textContent = ready
-      ? "Движок готов — семантический поиск по смыслу работает офлайн."
-      : (available
-          ? "ONNX-пакеты установлены, модель подхватится из models/ при первом поиске."
-          : "ONNX недоступен: не установлены пакеты onnxruntime/tokenizers/numpy.")
-        + (d.error ? " Причина: " + d.error : "");
-    document.getElementById("onnxStatus2").className = "status " + (ready ? "ok" : (available ? "" : "warn"));
-    window.onnxReady = ready;
-  } catch (e) {
-    document.getElementById("onnxStatus2").textContent = "Не удалось получить статус ONNX.";
-    document.getElementById("onnxStatus2").className = "status err";
+  const base = localBackendBase();
+  if (base) {
+    try {
+      const d = await localJson("/api/onnx/status");
+      const ready = !!d.ready;
+      const available = !!d.available;
+      const label = ready ? "готово" : (available ? "доступен (ленивая загрузка)" : "встроенный поиск");
+      document.getElementById("onnxStatus").textContent = "Поиск: " + label;
+      document.getElementById("onnxStatus").className = "status " + (ready ? "ok" : (available ? "" : "warn"));
+      document.getElementById("onnxStatus2").textContent = ready
+        ? "Семантический поиск по документам работает локально на диске ПК."
+        : "Файлы и поиск хранятся локально на диске ПК и не отправляются в облако целиком.";
+      document.getElementById("onnxStatus2").className = "status " + (ready ? "ok" : "");
+      window.onnxReady = ready;
+    } catch (e) {
+      document.getElementById("onnxStatus2").textContent = "Локальный поиск по документам на устройстве.";
+      document.getElementById("onnxStatus2").className = "status";
+    }
+  } else {
+    document.getElementById("onnxStatus").textContent = "Поиск: на устройстве";
+    document.getElementById("onnxStatus").className = "status ok";
+    document.getElementById("onnxStatus2").textContent = "Быстрый поиск по локальным документам на устройстве. Файлы не покидают телефон.";
+    document.getElementById("onnxStatus2").className = "status ok";
   }
 
   await loadAuth();
 
-  try {
-    const info = await apiJson("/api/info");
-    const box = document.getElementById("serverInfo");
-    if (info.ok) {
-      box.textContent =
-        "Версия: " + info.version + "\n" +
-        "Локальный адрес: " + info.url_local + "\n" +
-        "Адрес для телефона: " + info.url_lan + "\n" +
-        "Хранилище: " + info.vault_dir + "\n" +
-        "Конфиг авторизации: " + (info.config_path || "—") + "\n" +
-        "Локальный режим: " + (info.local_mode ? "да" : "нет");
-      document.getElementById("serverStatus").innerHTML =
-        'Сервер: <span style="color:var(--ok)">' + info.version + "</span>";
-    }
-  } catch (e) {
-    document.getElementById("serverInfo").textContent = "Сервер недоступен: " + apiBase;
+  const box = document.getElementById("serverInfo");
+  if (box) {
+    box.textContent =
+      "Облачный шлюз: " + gateway + "\n" +
+      "Авторизация: WOSB ID (Bearer token)\n" +
+      "Чат: " + gateway + "/api/v1/chat/completions\n" +
+      "Хранилище: " + (base ? "локально на диске ПК" : "локально в памяти устройства") + "\n" +
+      "P2P / адрес ПК: отключено";
+    document.getElementById("serverStatus").innerHTML =
+      'Шлюз: <span style="color:var(--ok)">' + gateway.replace(/^https?:\/\//, "") + "</span>";
   }
 }
 
-function saveApiBase() {
-  const val = document.getElementById("apiBaseInput").value.trim().replace(/\/+$/, "");
-  if (!/^https?:\/\/.+/.test(val)) {
-    setStatus("apiBaseStatus", "Адрес должен начинаться с http:// или https://", "err");
+async function saveApiBase() {
+  const raw = document.getElementById("apiBaseInput").value.trim();
+  if (!raw) {
+    setStatus("apiBaseStatus", "Укажите адрес облачного шлюза.", "err");
     return;
   }
-  localStorage.setItem(API_STORAGE_KEY, val);
-  if (window.WOSB_MOBILE) window.WOSB_MOBILE.prefSet(window.WOSB_MOBILE.keys.apiBase, val);
-  apiBase = val;
-  setStatus("apiBaseStatus", "Адрес сохранён: " + apiBase, "ok");
-  refreshAll();
+  if (!/^https?:\/\//i.test(raw)) {
+    setStatus("apiBaseStatus", "Адрес должен начинаться с https://", "err");
+    return;
+  }
+  const local = isLocalGatewayUrl(raw);
+  const val = normalizeGateway(raw);
+  gateway = val;
+  localStorage.setItem(GATEWAY_STORAGE_KEY, val);
+  const m = mobileApi();
+  if (m) await m.setGateway(val);
+  document.getElementById("apiBaseInput").value = val;
+  setStatus("apiBaseStatus", local
+    ? "Локальный адрес ПК отключён. Используется облачный шлюз: " + val
+    : "Облачный шлюз сохранён: " + val, local ? "warn" : "ok");
+  updateChatMode();
+  if (currentPage === "settings") loadSettings();
 }
 
-function resetApiBase() {
-  localStorage.removeItem(API_STORAGE_KEY);
-  if (window.WOSB_MOBILE) window.WOSB_MOBILE.prefRemove(window.WOSB_MOBILE.keys.apiBase);
-  apiBase = computeApiBase();
-  document.getElementById("apiBaseInput").value = apiBase;
-  setStatus("apiBaseStatus", "Сброшено на " + apiBase, "ok");
-  refreshAll();
+async function resetApiBase() {
+  gateway = CLOUD_GATEWAY;
+  localStorage.setItem(GATEWAY_STORAGE_KEY, gateway);
+  const m = mobileApi();
+  if (m) await m.setGateway(gateway);
+  document.getElementById("apiBaseInput").value = gateway;
+  setStatus("apiBaseStatus", "Сброшено на облачный шлюз " + gateway, "ok");
+  updateChatMode();
 }
 
 async function checkConnection() {
-  const val = document.getElementById("apiBaseInput").value.trim().replace(/\/+$/, "") || apiBase;
+  const val = normalizeGateway(document.getElementById("apiBaseInput").value.trim() || gateway);
   setStatus("apiBaseStatus", "Проверка " + val + "…");
   try {
-    const r = await fetch(val + "/api/health", { cache: "no-store" });
-    const d = await r.json();
-    if (d.ok) {
-      setStatus("apiBaseStatus", "Связь есть: " + d.app + " v" + d.version, "ok");
-    } else {
-      setStatus("apiBaseStatus", "Сервер ответил, но не подтвердил статус.", "warn");
-    }
+    const m = mobileApi();
+    const token = m ? await m.getToken() : "";
+    const headers = {};
+    if (token) headers["Authorization"] = "Bearer " + token;
+    const r = await fetch(val + "/api/v1/models", { headers: headers, cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    let data = {};
+    try { data = await r.json(); } catch (e) {}
+    const n = Array.isArray(data.data) ? data.data.length : 0;
+    setStatus("apiBaseStatus", "Связь есть: облако WOSB AI" + (n ? " · моделей: " + n : ""), "ok");
   } catch (e) {
-    setStatus("apiBaseStatus", "Нет связи с " + val + " (" + e.message + ")", "err");
+    setStatus("apiBaseStatus", "Нет связи с облачным шлюзом " + val + " (" + e.message + ")", "err");
   }
 }
 
@@ -1659,51 +1516,6 @@ function refreshAll() {
   if (currentPage === "identity") loadIdentity();
   updateChatMode();
   renderOfflineCache();
-}
-
-// ==================== QR-код ====================
-async function showQR() {
-  const panel = document.getElementById("qrPanel");
-  const container = document.getElementById("qrContainer");
-  const urlEl = document.getElementById("qrUrl");
-  panel.classList.remove("hidden");
-  container.innerHTML = '<div class="status">Получение адреса…</div>';
-  urlEl.textContent = "";
-
-  let url = apiBase;
-  try {
-    const info = await apiJson("/api/info");
-    if (info.ok && info.url_lan) url = info.url_lan;
-  } catch (e) {}
-
-  container.innerHTML = "";
-  const img = document.createElement("img");
-  img.className = "qr-img";
-  img.alt = "QR-код " + url;
-  img.src = "https://api.qrserver.com/v1/create-qr-code/?size=360x360&data=" + encodeURIComponent(url);
-  img.onerror = () => {
-    container.innerHTML = "";
-    const fallback = document.createElement("div");
-    fallback.style.cssText = "font-size:12px;color:var(--muted);margin-top:30px;";
-    fallback.textContent = "QR-код недоступен офлайн. Откройте вручную: " + url;
-    container.appendChild(fallback);
-  };
-  container.appendChild(img);
-  urlEl.textContent = url;
-
-  const copyBtn = document.createElement("button");
-  copyBtn.className = "btn ghost small";
-  copyBtn.style.marginTop = "8px";
-  copyBtn.textContent = "Копировать адрес";
-  copyBtn.onclick = async () => {
-    try { await navigator.clipboard.writeText(url); copyBtn.textContent = "Скопировано"; }
-    catch (e) { copyBtn.textContent = url; }
-  };
-  container.appendChild(copyBtn);
-}
-
-function hideQR() {
-  document.getElementById("qrPanel").classList.add("hidden");
 }
 
 // ==================== PWA ====================
@@ -1737,15 +1549,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (isNativePlatform()) document.body.classList.add("native-ui");
   if (document.body.scrollWidth <= 820) document.body.classList.add("compact-ui");
 
-  // Подтягиваем настройки, токен и кэш из @capacitor/preferences.
+  // Подтягиваем настройки, токен и локальный индекс из @capacitor/preferences.
   try {
     if (window.WOSB_MOBILE && window.WOSB_MOBILE.hydrate) await window.WOSB_MOBILE.hydrate();
   } catch (e) {}
 
-  apiBase = computeApiBase();
+  gateway = computeGateway();
   const input = document.getElementById("apiBaseInput");
-  if (input) input.value = apiBase;
-  setStatus("apiBaseStatus", "Текущий адрес: " + apiBase);
+  if (input) input.value = gateway;
+  setStatus("apiBaseStatus", "Текущий шлюз: " + gateway);
 
   loadAuth();
   loadFiles("");
@@ -1770,6 +1582,7 @@ function loadProviderPresets() {
     sel.appendChild(o);
   });
 }
+
 </script>
 </body>
 </html>

@@ -30,7 +30,7 @@ def wait_port(port, timeout=20.0):
 
 
 def start_server():
-    uvicorn.run(backend.app, host="0.0.0.0", port=8788, log_config=None, access_log=False)
+    uvicorn.run(backend.app, host="127.0.0.1", port=8788, log_config=None, access_log=False)
 
 
 if __name__ == "__main__":

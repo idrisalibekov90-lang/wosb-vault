@@ -121,11 +121,10 @@ def clear_vault_token() -> None:
 
 
 def validate_vault_token(token: str, site_url: str | None = None):
-    """Валидировать токен. Возвращает (ok, info).
+    """Валидировать токен напрямую через облачный шлюз WOSB ID.
 
-    Для ``wosb-api//`` сначала идёт локальная проверка формата (она работает
-    офлайн), затем — необязательная проверка на шлюзе. Для остальных токенов
-    нужен доступ к ``<site_url>/api/auth/token``.
+    Возвращает (ok, info). Токен передаётся и в теле запроса, и в заголовке
+    ``Authorization: Bearer <token>`` — как того требует облачный сайт.
     """
     token = str(token or "").strip()
     ok, err = validate_token_format(token)
@@ -145,8 +144,9 @@ def validate_vault_token(token: str, site_url: str | None = None):
         "token": token,
         "api_key": token_payload(token) if is_api else token,
     }
+    headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
     try:
-        r = requests.post(url, json=payload, timeout=8)
+        r = requests.post(url, json=payload, headers=headers, timeout=8)
         try:
             data = r.json()
         except Exception:
@@ -163,10 +163,8 @@ def validate_vault_token(token: str, site_url: str | None = None):
             return True, {"ok": True, "offline": True, "reason": str(e), "type": "wosb-api"}
         return False, f"Не удалось связаться с {url}: {e}"
 
-    # wosb-api//: сервер ответил, но не подтвердил — принимаем по формату.
-    if is_api:
-        return True, {"ok": True, "offline": True, "type": "wosb-api"}
-    return False, "Токен отклонён"
+    # wosb-api//: сервер ответил, но не подтвердил токен — отклоняем.
+    return False, (data or {}).get("error") or f"HTTP {r.status_code}"
 
 
 def vault_login(force: bool = False, non_interactive: bool = False) -> str:

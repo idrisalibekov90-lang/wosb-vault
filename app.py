@@ -27,7 +27,6 @@ import asyncio  # noqa: E402
 import json  # noqa: E402
 import mimetypes  # noqa: E402
 import shutil  # noqa: E402
-import socket  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
 from typing import Optional  # noqa: E402
@@ -75,8 +74,11 @@ WWW_DIR = BUNDLE_DIR / "www"
 
 APP_NAME = "WOSB Vault"
 APP_VERSION = "1.0.0"
-SERVER_HOST = "0.0.0.0"
+# Только loopback: локальный сервер обслуживает файлы на диске ПК и сам интерфейс.
+# Доступ с телефона по LAN/IP и P2P отключены — клиенты ходят в облачный шлюз.
+SERVER_HOST = "127.0.0.1"
 SERVER_PORT = 8788
+CLOUD_GATEWAY = "https://ai.wosb-chat.us.ci"
 
 VAULT_DIR = APP_DIR / "vault_storage"
 VAULT_DIR.mkdir(parents=True, exist_ok=True)
@@ -162,7 +164,8 @@ except ImportError:  # pragma: no cover
 app = FastAPI(title=APP_NAME, version=APP_VERSION)
 
 # Мобильное приложение (Capacitor: https://localhost, capacitor://localhost)
-# и LAN-браузеры обращаются к серверу кросс-доменно — разрешаем CORS.
+# обращается к облачному шлюзу кросс-доменно — разрешаем CORS для локального
+# сервера, который отдаёт только интерфейс и файлы с диска ПК.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -324,27 +327,6 @@ def _iter_text_files(root: Optional[Path] = None):
             yield p
 
 
-def _lan_ip() -> str:
-    """Первый не-loopback IPv4 адрес машины (для QR с телефона)."""
-    try:
-        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        s.settimeout(0.4)
-        s.connect(("8.8.8.8", 80))
-        ip = s.getsockname()[0]
-        s.close()
-        if ip and not ip.startswith("127."):
-            return ip
-    except Exception:
-        pass
-    try:
-        for ip in socket.gethostbyname_ex(socket.gethostname())[2]:
-            if not ip.startswith("127."):
-                return ip
-    except Exception:
-        pass
-    return "127.0.0.1"
-
-
 # ---------- Публичные API ----------
 
 @app.get("/", include_in_schema=False)
@@ -379,8 +361,7 @@ async def health():
 
 @app.get("/api/info")
 async def info():
-    """Информация о сервере: адреса для ПК и телефона (QR)."""
-    ip = _lan_ip()
+    """Информация о локальном хранилище и едином облачном шлюзе."""
     return {
         "ok": True,
         "app": APP_NAME,
@@ -388,8 +369,8 @@ async def info():
         "port": SERVER_PORT,
         "local_mode": is_local_mode(),
         "url_local": f"http://127.0.0.1:{SERVER_PORT}",
-        "url_lan": f"http://{ip}:{SERVER_PORT}",
-        "lan_ip": ip,
+        "cloud_gateway": CLOUD_GATEWAY,
+        "p2p": False,
         "vault_dir": str(VAULT_DIR),
         "index_path": str(INDEX_PATH),
         "auth_required": AUTH_REQUIRED,
@@ -417,6 +398,10 @@ async def auth_login(request: Request):
     except Exception:
         body = {}
     token = str(body.get("token", "")).strip()
+    if not token:
+        auth_header = request.headers.get("authorization", "")
+        if auth_header.lower().startswith("bearer "):
+            token = auth_header[7:].strip()
     site_url = str(body.get("site_url", "")).strip() or None
     if not token:
         return JSONResponse({"ok": False, "error": "Токен не указан"}, status_code=400)

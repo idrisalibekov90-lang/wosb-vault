@@ -1,5 +1,5 @@
 // WOSB Vault — Service Worker для PWA (оффлайн-оболочка + установка)
-const CACHE_NAME = "wosb-vault-v3";
+const CACHE_NAME = "wosb-vault-v4";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
